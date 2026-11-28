@@ -1,154 +1,91 @@
 # Hollywood CLI
 
-Hollywood CLI turns an interactive terminal into a fictional, animated operations dashboard inspired by the multi-pane Linux `hollywood` experience. It is built with .NET and runs its panels in one terminal canvas.
+Hollywood turns your terminal into an animated control room. Code scrolls, a radar sweeps, and simulated network traffic, system metrics, and logs update around it. Typing makes the display busier, and it settles back down when you stop.
 
-**Safety:** Hollywood displays synthetic activity. It does not scan networks, send packets, access credentials, execute displayed code, or monitor other applications. System readings shown in the dashboard are simulated.
+The activity on screen is simulated. Hollywood stays offline and never stores what you type.
 
-![Hollywood CLI operations dashboard design concept](docs/design/hollywood-master-120x30.png)
+![Design concept for the Hollywood CLI dashboard](docs/design/hollywood-master-120x30.png)
 
-*Design concept.* See a [plain-text snapshot from the application](docs/design/actual-120x30-snapshot.txt).
+*Dashboard design concept.* For a view of the actual output, see the [terminal snapshot](docs/design/actual-120x30-snapshot.txt).
 
-## Quick install
+## Quick start
 
-Hollywood CLI is in development preview. The [GitHub Releases page](https://github.com/krishna28004/Hollywood-CLI/releases) is where official downloads will appear. There are currently no published installers, portable releases, or package-manager listings. For package testing and uninstall instructions, see the [installation guide](docs/installation.md).
+Hollywood is currently a development preview. You can run it from source today. Packaged builds are being tested, and official downloads will appear on [GitHub Releases](https://github.com/krishna28004/Hollywood-CLI/releases).
 
-## Launch
+Install Git and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), then run these commands in PowerShell, a Linux terminal, or macOS Terminal:
 
-After installing an official package, open a new terminal and type `hollywood`. If the installer reported a command conflict, type `hollywood-cli` instead. Press `Q`, `Esc`, or `Ctrl+C` to exit.
-
-## Controls
-
-| Key | Action |
-| --- | --- |
-| `Q` or `Esc` | Exit |
-| `Ctrl+C` | Cancel and restore the terminal |
-| `Space` | Pause or resume |
-| `T` | Cycle themes |
-| `L` | Cycle layouts |
-| Other keys | Increase simulated activity while pressed; key contents are not stored |
-
-When typing stops, animation gradually returns to a quieter idle state. Use `--keyboard-reactive off` to disable this behavior.
-
-## Themes and options
-
-Hollywood includes Classic, Cyberpunk, SOC, Matrix, and Retro themes. Common options:
-
-```text
---theme classic|cyberpunk|soc|matrix|retro
---layout auto|focus|dense
---panels 2|3|6|7|10
---speed slow|normal|fast
---fps 1..60
---keyboard-reactive on|off
---reduced-motion
---seed NUMBER
---snapshot
-```
-
-Examples:
-
-```powershell
-hollywood --theme matrix --speed fast
-hollywood --layout dense --keyboard-reactive off
-hollywood --snapshot --theme retro --seed 12345
-```
-
-`--snapshot` writes plain text and does not start the interactive display. For the complete option list, run:
-
-```powershell
-hollywood --help
-```
-
-## Configuration
-
-Configuration is optional and is never created or overwritten automatically.
-
-- **Windows:** `%LOCALAPPDATA%\Hollywood\config.json`
-- **Linux:** `$XDG_CONFIG_HOME/hollywood/config.json`, or `~/.config/hollywood/config.json`
-- **macOS:** `~/Library/Application Support/Hollywood/config.json`
-
-Inspect or validate configuration with:
-
-```text
-hollywood config path
-hollywood config show
-hollywood config validate
-```
-
-See [`examples/config.json`](examples/config.json) for themes, layout, speed, enabled modules, reduced motion, and keyboard-reactivity settings.
-
-## Platform testing
-
-| Platform | Evidence |
-| --- | --- |
-| Windows x64 | Windows 10 x64 installer lifecycle and shell lookup exercised locally. Native CI covers ConPTY and installer checks. |
-| Windows ARM64 | Native CI covers build, packaged execution, and ConPTY. Installer and graphical terminal qualification remain pending. |
-| Linux x64 and ARM64 | Native Ubuntu 22.04 CI covers the app in interactive pseudo-terminals. Other distributions and terminal emulators need qualification. |
-| macOS Intel and Apple Silicon | Native macOS CI covers the app in interactive pseudo-terminals. Trusted download and installation checks remain pending. |
-
-See the [release readiness record](docs/release/public-release-progress.md) for exact runs and remaining checks.
-
-## Build and run from source
-
-Install Git and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to try the development preview from a local checkout.
-
-### Windows PowerShell or Windows Terminal
-
-Open PowerShell and run:
-
-```powershell
+```sh
 git clone https://github.com/krishna28004/Hollywood-CLI.git
-Set-Location Hollywood-CLI
+cd Hollywood-CLI
 dotnet run --project src/Hollywood.Cli
 ```
 
-In a new PowerShell window, repeat the final command from the cloned folder to start Hollywood again.
-
-### Windows Git Bash
-
-Open Git Bash and run:
+If you use **Git Bash on Windows**, run the last command with `winpty`:
 
 ```bash
-git clone https://github.com/krishna28004/Hollywood-CLI.git
-cd Hollywood-CLI
 winpty dotnet run --project src/Hollywood.Cli
 ```
 
-Use `winpty` when running interactively in Git Bash’s mintty terminal.
+Press **Q** or **Esc** to exit. To start it again from source, run the same launch command from the repository folder.
 
-### Linux or macOS
+If you already have an installer build, open a new terminal after setup and enter `hollywood`. Use `hollywood-cli` if setup reports a command name conflict. See the [installation guide](docs/installation.md) for portable builds, upgrades, and uninstall instructions.
 
-In an interactive terminal, run:
+## Keyboard controls
 
-```bash
-git clone https://github.com/krishna28004/Hollywood-CLI.git
-cd Hollywood-CLI
-dotnet run --project src/Hollywood.Cli
+| Key | Action |
+| --- | --- |
+| `Q` or `Esc` | Quit |
+| `Ctrl+C` | Stop and restore the terminal |
+| `Space` | Pause or resume |
+| `T` | Switch themes |
+| `L` | Switch layouts |
+| Other keys | Increase the activity on screen |
+
+## Make it yours
+
+Choose from five themes: Classic, Cyberpunk, SOC, Matrix, and Retro. Use `focus` for a smaller view or `dense` for more panels.
+
+```sh
+hollywood --theme matrix --layout dense
+hollywood --layout focus --reduced-motion
+hollywood --keyboard-reactive off
+hollywood --snapshot --theme retro --seed 12345
 ```
 
+A snapshot prints a frame as plain text. For all available options, run `hollywood --help`. When running from source, replace `hollywood` in the examples with `dotnet run --project src/Hollywood.Cli --`. In Git Bash on Windows, use the `winpty` prefix for interactive commands.
 
-### Run the development checks
+### Save your defaults
 
-```powershell
+Use the [sample configuration](examples/config.json) as a starting point for your preferred theme, layout, speed, and effects. Run `hollywood config path` to find where to save it and `hollywood config validate` to check it. Hollywood reads your settings at launch.
+
+## Platform testing
+
+| Platform | What we’ve tested |
+| --- | --- |
+| **Windows x64** | Standard-user setup, command lookup in PowerShell, CMD, and Git Bash, upgrades, rollback, uninstall, and interactive ConPTY tests. |
+| **Windows ARM64** | Portable build and interactive ConPTY tests on a native runner. Setup qualification is pending. |
+| **Linux x64 and ARM64** | Archive installation and interactive PTY tests on Ubuntu 22.04. |
+| **macOS Intel and Apple Silicon** | Archive installation and interactive PTY tests on native runners. Signing, notarization, and Gatekeeper checks are pending. |
+
+For the test runs, checksums, and remaining desktop checks, see the [release progress](docs/release/public-release-progress.md).
+
+## Troubleshooting
+
+- **`hollywood` isn’t found after setup.** Close the terminal app and reopen it. If setup reported a name conflict, enter `hollywood-cli`.
+- **The panels don’t fit.** Enlarge the terminal or use `--layout focus`.
+- **Hollywood needs an interactive terminal.** Launch it in a terminal window. To send the output to a file, add `--snapshot`.
+
+## Development
+
+Build the solution and run the shared regression harness from the repository root:
+
+```sh
 dotnet build Hollywood.sln -c Release
 dotnet tests/Hollywood.UnitTests/bin/Release/net10.0/Hollywood.UnitTests.dll
 ```
 
-The Windows ConPTY interaction harness can be run against a built Windows executable:
-
-```powershell
-dotnet tests/Hollywood.ConPty/bin/Release/net10.0/Hollywood.ConPty.dll path\to\hollywood.exe
-```
-
-This harness is Windows-only. Unit or ConPTY success does not establish compatibility with every terminal emulator. See [`docs/implementation`](docs/implementation/) for current evidence and pending checks.
-
-## Troubleshooting
-
-- **Command not found after setup** — open a fresh terminal from the Start menu on Windows. If setup reported a collision, use `hollywood-cli`.
-- **Shell says this is a redirected session** — open an interactive terminal. For output to a file, add `--snapshot`.
-- **Terminal is too small** — enlarge the window or launch with `--panels 2`.
-- **Archiving or installation questions** — see the [installation guide](docs/installation.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for more on the project and its terminal tests.
 
 ## License and credits
 
-The project owner has not declared a source license. Hollywood CLI is inspired by [Dustin Kirkland’s Hollywood](https://github.com/dustinkirkland/hollywood). Candidate archives include license and attribution files from the .NET runtime pack they bundle.
+Hollywood CLI is inspired by [Dustin Kirkland’s Hollywood](https://github.com/dustinkirkland/hollywood). A source license is pending. Candidate archives include the license and notices for the .NET runtime they bundle.
