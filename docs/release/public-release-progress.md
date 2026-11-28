@@ -33,21 +33,23 @@ The [baseline automated run](https://github.com/krishna28004/Hollywood-CLI/actio
 
 ## Candidate verification
 
-The [0.2.0-beta.1 release rehearsal](https://github.com/krishna28004/Hollywood-CLI/actions/runs/46012320599) passed on source commit `5eda4eef570292f830226f60bb763a0272ea5cb1`. All six native jobs passed the build, regression harness, terminal integration checks, package extraction, architecture checks and standalone launch. The release job independently checked each asset's SHA-256, version and commit.
+The [0.2.0-beta.1 release rehearsal](https://github.com/krishna28004/Hollywood-CLI/actions/runs/46176931237) passed on source commit `936bcaf163611c6567d6504ae7be119930043a1d`. All six native jobs passed the build, regression harness, terminal integration checks, package extraction, architecture checks and standalone launch. The release job independently checked each asset's SHA-256, version and commit.
 
-Linux x64 and ARM64 and macOS Intel and Apple Silicon also passed local installation into isolated homes, fresh-shell command lookup, a rejected replacement, interactive PTY checks and uninstall. Windows ARM64 passed the portable app checks and ConPTY. Windows x64 additionally passed the hosted installer lifecycle. That hosted pass is separate from the local standard-user desktop installation evidence.
+Linux x64 and ARM64 and macOS Intel and Apple Silicon passed installation into isolated homes, fresh-shell command lookup, a rejected replacement, interactive PTY checks and uninstall. The tests covered opt-in PATH setup for Bash on all four runners and Zsh on the Mac runners. They verified that uninstall preserves unrelated shell profile edits.
+
+Windows x64 and ARM64 passed hosted installer lifecycle checks using the same setup binary. The ARM64 job verified the installed payload architecture, repair, failed-upgrade rollback, and a command collision. Hosted installer results are separate from the local x64 standard-user evidence.
 
 These hashes identify the workflow's engineering artifacts. Rebuilding from different inputs, approving a license, or signing changes the hashes.
 
 | Asset | SHA-256 |
 | --- | --- |
-| `hollywood-linux-arm64.tar.gz` | `070c9baa4e3183ae0ad88628bfd4b77b56ab96f2684faeb6a95a6cf37d543aca` |
-| `hollywood-linux-x64.tar.gz` | `54f63dc1618734bf07aaf417c4b75268dde474e167f28c6143b51fb4b0d23773` |
-| `hollywood-osx-arm64.tar.gz` | `6ed3ef04387b4c0c37b976595c940a74a70d936e13e2f88cf271d06bc78e372b` |
-| `hollywood-osx-x64.tar.gz` | `d920d9d271f01a9dfc45708f6df83bcaf0fedd0dad2cbb771de65169f68d8db5` |
-| `Hollywood-Setup.exe` | `df7e2449dbd638aecbfb4f2e5e9d966ad31f787e8116946f19c53e68f6a9415c` |
-| `hollywood-win-arm64.zip` | `385c0c43ff2ded537d927bc16c3b1d4cacb7be32bf0876f7bd3a3c7ee8f16d46` |
-| `hollywood-win-x64.zip` | `3ff06f525c9961dd4b46a14440dd0e9e284582ef69852dcc1f6d8cacececf2fc` |
+| `Hollywood-Setup.exe` | `5b6857078cb1813ff7905f27ddbc8b6a541c886e183227c9ee1e035c9bd86592` |
+| `hollywood-linux-arm64.tar.gz` | `5d1138a4811a27334276691475aa4b54284d96ad6d37ea7e902c51481c384c85` |
+| `hollywood-linux-x64.tar.gz` | `fe43298b415787dfe03922a77eac3aeadf7d438fe7c9aa12659b37bf81a91d66` |
+| `hollywood-osx-arm64.tar.gz` | `ea260d13817e99b382c00b4bd221352c12d695115d2226ff3607d226fbe0f996` |
+| `hollywood-osx-x64.tar.gz` | `0d461d633e84139912235751cab69e57ca57a45244f9146b623b9ad0965cf64b` |
+| `hollywood-win-arm64.zip` | `84726ce249771f554130e825bb117827d872edc3c726665799b02490d3a2d8f2` |
+| `hollywood-win-x64.zip` | `58659f02e2d23d8073547ff1d97712a081fa83a99e43940390936dc5ebcde3b6` |
 
 **Public beta status: NOT READY.** A license, public release authorization, and the remaining platform qualification are tracked in the [blocker list](release-blockers.md). No GitHub Release draft or release was created.
 

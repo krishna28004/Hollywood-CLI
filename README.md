@@ -63,7 +63,7 @@ Use the [sample configuration](examples/config.json) as a starting point for you
 | Platform | What we’ve tested |
 | --- | --- |
 | **Windows x64** | Standard-user setup, command lookup in PowerShell, CMD, and Git Bash, upgrades, rollback, uninstall, and interactive ConPTY tests. |
-| **Windows ARM64** | Portable build and interactive ConPTY tests on a native runner. Setup qualification is pending. |
+| **Windows ARM64** | Setup, upgrade, rollback, uninstall, and interactive ConPTY tests on a native CI runner. Standard-user desktop and reboot checks are pending. |
 | **Linux x64 and ARM64** | Archive installation and interactive PTY tests on Ubuntu 22.04. |
 | **macOS Intel and Apple Silicon** | Archive installation and interactive PTY tests on native runners. Signing, notarization, and Gatekeeper checks are pending. |
 
