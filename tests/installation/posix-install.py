@@ -21,7 +21,8 @@ with tempfile.TemporaryDirectory(prefix="Hollywood install Ω ") as temp:
     installer = package / "install.sh"
     tools = root / "tools"
     tools.mkdir()
-    for name in ("cat", "chmod", "cp", "dirname", "id", "ln", "mkdir", "mktemp", "mv", "readlink", "rm", "rmdir"):
+    for name in ("awk", "cat", "chmod", "cp", "dirname", "grep", "id", "ln", "mkdir", "mktemp", "mv",
+                 "readlink", "rm", "rmdir", "tail", "wc"):
         (tools / name).symlink_to(shutil.which(name))
     home = root / "user home"
     home.mkdir()
@@ -85,4 +86,33 @@ with tempfile.TemporaryDirectory(prefix="Hollywood install Ω ") as temp:
     assert run("/bin/sh", "-c", "hollywood-cli --version", environment=alias_env).strip() == f"Hollywood CLI {version}"
     run(installer, "--uninstall", environment=alias_env)
 
-print("PASS: packaged POSIX install, fresh shells, repair, failed replacement, PTY, collision, and uninstall")
+    home_without_path = root / "home without PATH"
+    home_without_path.mkdir()
+    bash_rc = home_without_path / ".bashrc"
+    bash_rc.write_text("# existing bash settings\n", encoding="ascii")
+    bash_profile = home_without_path / ".bash_profile"
+    bash_profile.write_text("# existing login settings\n", encoding="ascii")
+    no_path = dict(env, HOME=str(home_without_path), SHELL="/bin/bash", PATH=str(tools))
+    run(installer, success=False, environment=no_path)
+    run(installer, "--setup-path", environment=no_path)
+    run(installer, "--setup-path", environment=no_path)
+    assert bash_rc.read_text().count("# Hollywood CLI managed PATH") == 1
+    assert bash_profile.read_text().count("# Hollywood CLI managed PATH") == 1
+    assert run("/bin/bash", "--rcfile", bash_rc, "-ic", "hollywood --version",
+               environment=no_path).strip() == f"Hollywood CLI {version}"
+    assert run("/bin/bash", "--noprofile", "-lc", '. "$HOME/.bash_profile"; hollywood --version',
+               environment=no_path).strip() == f"Hollywood CLI {version}"
+    uninstall = home_without_path / ".local/share/hollywood-cli/uninstall.sh"
+    run(uninstall, "--uninstall", environment=no_path)
+    assert bash_rc.read_text() == "# existing bash settings\n"
+    assert bash_profile.read_text() == "# existing login settings\n"
+    run("/bin/bash", "--rcfile", bash_rc, "-ic", "command -v hollywood", success=False, environment=no_path)
+
+    if Path("/bin/zsh").is_file():
+        zsh_env = dict(no_path, SHELL="/bin/zsh", ZDOTDIR=str(home_without_path))
+        run(installer, "--setup-path", environment=zsh_env)
+        assert run("/bin/zsh", "-ic", "hollywood --version", environment=zsh_env).strip() == f"Hollywood CLI {version}"
+        run(uninstall, "--uninstall", environment=zsh_env)
+        assert not (home_without_path / ".zshrc").exists()
+
+print("PASS: packaged POSIX install, fresh shells, opt-in PATH setup, repair, failed replacement, PTY, collision, and uninstall")

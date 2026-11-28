@@ -20,7 +20,9 @@ For portable use, extract the matching `hollywood-win-x64.zip` or `hollywood-win
 2. Extract the archive. Open a terminal in the extracted directory and run `./install.sh`.
 3. Open a new terminal and type `hollywood`, or `hollywood-cli` if the installer reported a collision.
 
-The installer needs `~/.local/bin` or `~/bin` already on your shell’s PATH. If neither is present, you can run `./hollywood` from the extracted directory immediately. For a persistent command, enable `~/.local/bin` using your shell or distribution’s user PATH setup, open a new login shell, and retry. The installer does not change shell startup files. Rerun the installer from a newer archive to upgrade. To uninstall, run `~/.local/share/hollywood-cli/uninstall.sh --uninstall`.
+If neither `~/.local/bin` nor `~/bin` is already on PATH, run `./install.sh --setup-path` in place of step 2. This adds `~/.local/bin` to the standard Bash or Zsh startup files. Open a new terminal afterward. For other shells or custom startup file locations, use the shell’s PATH settings or run `./hollywood` directly from the extracted directory.
+
+Rerun the installer from a newer archive to upgrade. To uninstall, run `~/.local/share/hollywood-cli/uninstall.sh --uninstall`. It removes the launch command and any PATH entry added to your shell startup files while preserving your other settings.
 
 The Linux runtime targets glibc. CI exercises Ubuntu 22.04 x64 and ARM64 and does not qualify older glibc versions, Alpine, or other distributions. macOS candidates target Intel and Apple Silicon separately. Signed and notarized macOS downloads and real Gatekeeper tests are still pending.
 
