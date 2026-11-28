@@ -23,7 +23,7 @@ binary=$app/hollywood
 marker=$app/.managed-by-hollywood-cli
 lock=$data/.hollywood-cli-install-lock
 profile_log=$app/.shell-profiles
-path_line='case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="\${PATH:+$PATH:}$HOME/.local/bin" ;; esac # Hollywood CLI managed PATH'
+path_line='case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="${PATH:+$PATH:}$HOME/.local/bin" ;; esac # Hollywood CLI managed PATH'
 
 owns_link() {
     [ -L "$1" ] && [ "$(readlink "$1")" = "$binary" ]

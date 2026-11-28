@@ -103,8 +103,10 @@ with tempfile.TemporaryDirectory(prefix="Hollywood install Ω ") as temp:
     assert run("/bin/bash", "--noprofile", "-lc", '. "$HOME/.bash_profile"; hollywood --version',
                environment=no_path).strip() == f"Hollywood CLI {version}"
     uninstall = home_without_path / ".local/share/hollywood-cli/uninstall.sh"
+    with bash_rc.open("a", encoding="ascii") as profile:
+        profile.write("# added after Hollywood installation\n")
     run(uninstall, "--uninstall", environment=no_path)
-    assert bash_rc.read_text() == "# existing bash settings\n"
+    assert bash_rc.read_text() == "# existing bash settings\n# added after Hollywood installation\n"
     assert bash_profile.read_text() == "# existing login settings\n"
     run("/bin/bash", "--rcfile", bash_rc, "-ic", "command -v hollywood", success=False, environment=no_path)
 
