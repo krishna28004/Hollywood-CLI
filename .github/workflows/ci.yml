@@ -132,3 +132,46 @@ jobs:
             artifacts/installer/releases/windows/artifact-metadata.json
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload Windows setup test fixtures
+        if: matrix.rid == 'win-x64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-test-fixtures
+          path: artifacts/installer/test-fixtures/*-Test.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  windows-arm64-setup:
+    name: Windows ARM64 setup and rollback
+    needs: build-test-package
+    runs-on: windows-11-arm
+    env:
+      HOLLYWOOD_VERSION: ${{ inputs.version || '0.2.0' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: hollywood-windows-setup-validation
+          path: artifacts/setup
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-test-fixtures
+          path: artifacts/fixtures
+      - name: Install the same setup on a native ARM64 runner
+        shell: pwsh
+        run: |
+          $setup = './artifacts/setup/Hollywood-Setup.exe'
+          $expectedHash = ((Get-Content "$setup.sha256" -Raw) -split ' ')[0]
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $expectedHash) { throw 'Setup checksum mismatch.' }
+          $fixtureArguments = @{
+            Version = $env:HOLLYWOOD_VERSION
+            SetupPath = $setup
+            UpgradeSetupPath = './artifacts/fixtures/Hollywood-Upgrade-Test.exe'
+            FailingSetupPath = './artifacts/fixtures/Hollywood-Failure-Test.exe'
+            SkipDefaultDirectory = $true
+            AllowElevatedTestHost = $true
+          }
+          ./tests/installation/windows-install.ps1 @fixtureArguments

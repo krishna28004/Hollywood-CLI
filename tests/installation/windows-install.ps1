@@ -38,6 +38,8 @@ $originalPath = if ($originalPathExists) { [string]$originalPathProperty.Path } 
 $testBaselinePath = $originalPath
 $principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
 $isElevated = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+$isArm64 = $env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64'
+$expectedRuntime = if ($isArm64) { 'win-arm64' } else { 'win-x64' }
 $configPath = Join-Path $env:LOCALAPPDATA 'Hollywood/config.json'
 $configBefore = if (Test-Path -LiteralPath $configPath) { (Get-FileHash -LiteralPath $configPath -Algorithm SHA256).Hash } else { $null }
 $machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
@@ -154,6 +156,9 @@ function Run-InstallLifecycle([string] $TargetDir, [string] $ProcessPath, [strin
         $pathNow = if ($pathProperty) { [string]$pathProperty.Path } else { '' }
         Assert ((Get-PathCount $pathNow $target) -eq 1) 'Install path was not registered exactly once in user PATH.'
         $command = Get-InstalledCommandName
+        $runtime = (Get-ItemProperty -LiteralPath $stateKey).HollywoodRuntime
+        Assert ($runtime -eq $expectedRuntime) "Setup selected $runtime on an $expectedRuntime host."
+        Assert (Test-Path -LiteralPath (Join-Path $target "versions/$Version/$expectedRuntime/hollywood.exe")) 'Setup did not install the native executable.'
         Assert ($command -in @('hollywood', 'hollywood-cli')) "Unexpected command name '$command'."
         if ($ExpectedCommand) { Assert ($command -eq $ExpectedCommand) "Expected '$ExpectedCommand' after collision detection, got '$command'." }
         $bashLauncher = Join-Path $target $command
@@ -188,14 +193,14 @@ function Run-InstallLifecycle([string] $TargetDir, [string] $ProcessPath, [strin
             $exit = Start-Setup $upgrade $target $log $ProcessPath
             Assert ($exit -eq 0) "Upgrade failed with exit code $exit. See $log"
             Assert-CommandWorks $command $target
-            Assert (Test-Path -LiteralPath (Join-Path $target 'versions/0.2.1/win-x64/hollywood.exe')) 'Upgrade did not install the new versioned payload.'
+            Assert (Test-Path -LiteralPath (Join-Path $target "versions/0.2.1/$expectedRuntime/hollywood.exe")) 'Upgrade did not install the new versioned payload.'
         }
 
         if ($FailureInstaller) {
             $failure = (Resolve-Path -LiteralPath $FailureInstaller).Path
             $failureExit = Start-Setup $failure $target $log $ProcessPath
             Assert ($failureExit -eq 4) "Failed setup did not return the installer error code 4 (received $failureExit)."
-            Assert (-not (Test-Path -LiteralPath (Join-Path $target 'versions/0.2.2/win-x64/hollywood.exe'))) 'The deliberately invalid payload was left installed.'
+            Assert (-not (Test-Path -LiteralPath (Join-Path $target "versions/0.2.2/$expectedRuntime/hollywood.exe"))) 'The deliberately invalid payload was left installed.'
             Assert ((Get-Content -LiteralPath $log -Raw) -match 'Hollywood CLI installation failed: The installed executable failed validation') 'The failed setup did not report the payload verification error.'
             Assert-CommandWorks $command $target
             if ($UpgradeInstaller) {

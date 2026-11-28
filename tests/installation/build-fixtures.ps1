@@ -31,8 +31,9 @@ Copy-Item -LiteralPath (Join-Path $payload 'THIRD-PARTY-NOTICES.txt'),
     (Join-Path $payload 'INNO-SETUP-LICENSE.txt') -Destination $failurePayload -Force
 New-Item -ItemType Directory -Force -Path (Join-Path $failurePayload 'win-x64'),
     (Join-Path $failurePayload 'win-arm64') | Out-Null
-[IO.File]::WriteAllText((Join-Path $failurePayload 'win-x64/hollywood.exe'), 'deliberately invalid test payload', [Text.Encoding]::ASCII)
-Copy-Item -LiteralPath (Join-Path $payload 'win-arm64/hollywood.exe') -Destination (Join-Path $failurePayload 'win-arm64/hollywood.exe') -Force
+foreach ($rid in @('win-x64', 'win-arm64')) {
+    [IO.File]::WriteAllText((Join-Path $failurePayload "$rid/hollywood.exe"), 'deliberately invalid test payload', [Text.Encoding]::ASCII)
+}
 
 $scriptPath = Join-Path $PSScriptRoot '../../packaging/windows/hollywood.iss'
 if (-not $OnlyFailure) {
