@@ -4,10 +4,10 @@
 | --- | --- | --- |
 | Source license | BLOCKED | Owner approves the license and confirms they can license the project files. Commit the approved LICENSE and NOTICE after checking asset provenance and copyright holders. |
 | Security | CONDITIONAL | Pattern audit is a first pass. Review asset provenance, embedded .NET and Inno notices, and selected runtime patch before distribution. |
-| Windows trusted installer | BLOCKED | Approved publisher signing identity and qualification of the signed binary. Local unsigned setup is a preview candidate. |
+| Windows trusted installer | BLOCKED | Use an approved publisher signing identity with [sign-installer.ps1](../../packaging/windows/sign-installer.ps1), then qualify the signed binary. |
 | Windows normal terminal and reboot | CONDITIONAL | Validate the candidate in Windows Terminal on a clean standard-user account, then perform real sign-out and reboot. ARM64 needs the equivalent native setup run. |
 | Linux desktop installation | CONDITIONAL | Native CI PTY and extracted archive tests cover the Ubuntu runner. Check a clean supported desktop login shell, persistent command lookup, and at least one supported emulator. |
-| macOS trusted install | BLOCKED | Run the signing and notarization steps with approved credentials. Verify Gatekeeper on a clean downloaded disk image and test Terminal.app on both architectures. |
+| macOS trusted install | BLOCKED | Use the [notarization script](../../packaging/macos/notarize.sh) with an approved Developer ID identity and notarytool profile on a native Mac. Verify Gatekeeper on a clean downloaded disk image and test Terminal.app on both architectures. |
 | Public assets | BLOCKED | Finish license, platform qualification and explicit publication approval for the reviewed draft. |
 
 ## License recommendation
