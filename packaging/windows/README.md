@@ -33,7 +33,7 @@ The lifecycle harness requires a standard-user process by default. CI can pass `
 
 ## Release caveats
 
-For a licensed candidate, use `sign-installer.ps1` with the approved code signing certificate in `CurrentUser\My`, the full tested commit SHA, the Windows SDK's `signtool.exe`, and your provider's HTTPS RFC 3161 timestamp URL. The script requires the candidate metadata to match the input bytes. It writes the signed installer, updated metadata, and a checksum to a new output directory.
+To sign a candidate, use `sign-installer.ps1` with the approved code signing certificate in `CurrentUser\My`, the full tested commit SHA, the Windows SDK's `signtool.exe`, and your provider's HTTPS RFC 3161 timestamp URL. The script requires the candidate metadata to match the input bytes. It writes the signed installer, updated metadata, and a checksum to a new output directory.
 
 Run the lifecycle harness on the signed binary. Use a clean standard account to test Windows Terminal, then repeat the launch after a reboot. The ARM64 CI installer job complements these manual checks.
 

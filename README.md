@@ -88,4 +88,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for more on the project and its terminal 
 
 ## License and credits
 
-Hollywood CLI is inspired by [Dustin Kirkland’s Hollywood](https://github.com/dustinkirkland/hollywood). A source license is pending. Candidate archives include the license and notices for the .NET runtime they bundle.
+Hollywood CLI is licensed under the [Apache License, Version 2.0](LICENSE). It is an independent project inspired by [Dustin Kirkland’s Hollywood](https://github.com/dustinkirkland/hollywood). See [NOTICE](NOTICE) for attribution and distribution notes. Candidate archives include the notices for the .NET runtime they bundle; the Windows setup also includes the Inno Setup notice.

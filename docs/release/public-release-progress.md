@@ -4,7 +4,7 @@ The first candidate version is **0.2.0-beta.1**. The existing application versio
 
 | Milestone | Evidence |
 | --- | --- |
-| R1 · Audit | Public repository, no original release tags or assets, no project license. The historical Git scan reports matching blob IDs and rules without emitting candidate secret values. |
+| R1 · Audit | At the initial audit, the public repository had no original release tags or assets and no project license. The historical Git scan reports matching blob IDs and rules without emitting candidate secret values. |
 | R2 · Build fixes | Runtime notices come from the restored runtime pack. Archives carry the source SHA, package version, runtime version, file hashes and a CycloneDX runtime inventory. |
 | R3 · Windows | One architecture-selecting Inno Setup installer. The lifecycle harness covers standard-user install, PowerShell/CMD/Git Bash lookup, repair, upgrade, failed upgrade, collision handling and uninstall when all lanes are enabled. |
 | R4 · Linux/macOS | Both archive types contain a local installer and an uninstall command. The CI harness uses isolated homes, fresh shells, and a PATH with no SDK or Git. |
@@ -12,7 +12,7 @@ The first candidate version is **0.2.0-beta.1**. The existing application versio
 | R6 · Automation | The release workflow records the source SHA, runs the shared six-lane matrix, and checks the resulting artifact hashes. Creating a private draft uses a separate protected job. |
 | R7–R8 · Clean-user validation | Hosted test and actual desktop or reboot results are distinct. See the [release blockers](release-blockers.md). |
 | R9 · Docs | The README labels its design concept, and the installation guide documents preview, portable and local installation routes. |
-| R10–R11 · Release | License and publication decisions are pending. |
+| R10–R11 · Release | Apache-2.0 is approved and recorded in the root LICENSE and NOTICE. Public release authorization and remaining platform qualification are still pending. |
 
 The [baseline automated run](https://github.com/krishna28004/Hollywood-CLI/actions/runs/45993687298) passed all six lanes on commit e056118. The release workflow rebuilds on the candidate commit and checks the exact candidate outputs.
 
@@ -33,7 +33,7 @@ The [baseline automated run](https://github.com/krishna28004/Hollywood-CLI/actio
 
 ## Candidate verification
 
-The [0.2.0-beta.1 release rehearsal](https://github.com/krishna28004/Hollywood-CLI/actions/runs/46176931237) passed on source commit `936bcaf163611c6567d6504ae7be119930043a1d`. All six native jobs passed the build, regression harness, terminal integration checks, package extraction, architecture checks and standalone launch. The release job independently checked each asset's SHA-256, version and commit.
+The [0.2.0-beta.1 release rehearsal](https://github.com/krishna28004/Hollywood-CLI/actions/runs/46176931237) passed on source commit `936bcaf163611c6567d6504ae7be119930043a1d`. All six native jobs passed the build, regression harness, terminal integration checks, package extraction, architecture checks and standalone launch. The release job independently checked each asset's SHA-256, version and commit. This rehearsal predates the license commit; the release workflow is rerun against the licensed source commit.
 
 Linux x64 and ARM64 and macOS Intel and Apple Silicon passed installation into isolated homes, fresh-shell command lookup, a rejected replacement, interactive PTY checks and uninstall. The tests covered opt-in PATH setup for Bash on all four runners and Zsh on the Mac runners. They verified that uninstall preserves unrelated shell profile edits.
 
@@ -51,12 +51,12 @@ These hashes identify the workflow's engineering artifacts. Rebuilding from diff
 | `hollywood-win-arm64.zip` | `84726ce249771f554130e825bb117827d872edc3c726665799b02490d3a2d8f2` |
 | `hollywood-win-x64.zip` | `58659f02e2d23d8073547ff1d97712a081fa83a99e43940390936dc5ebcde3b6` |
 
-**Public beta status: NOT READY.** A license, public release authorization, and the remaining platform qualification are tracked in the [blocker list](release-blockers.md). No GitHub Release draft or release was created.
+**Public beta status: NOT READY.** Public release authorization and the remaining platform qualification are tracked in the [blocker list](release-blockers.md). No GitHub Release draft or release was created.
 
 ## Running a candidate
 
 The **Release candidate** workflow runs a rehearsal on changes to its workflow file on main. A maintainer can also run it on main from the Actions page with the full commit SHA and beta version. Leave **Create a release draft** unchecked during qualification.
 
-For a draft, first record the owner’s license decision and commit the approved files. Configure the **release-draft** environment with required reviewers, no self approval, and deployments from main only. In that environment, set **APPROVED_RELEASE_SHA** to the reviewed commit, **APPROVED_LICENSE_SHA256** to the exact license file hash, and **QUALIFIED_PREVIEW_ASSETS** to the space-separated list of documented, qualified assets. Run the workflow with the draft switch and verify the draft’s assets and tested commit. Publish from GitHub after the owner explicitly authorizes that draft.
+For a draft, configure the **release-draft** environment with required reviewers, no self approval, and deployments from main only. In that environment, set **APPROVED_RELEASE_SHA** to the reviewed commit, **APPROVED_LICENSE_SHA256** to the exact LICENSE file hash, and **QUALIFIED_PREVIEW_ASSETS** to the space-separated list of documented, qualified assets. Run the workflow with the draft switch and verify the draft’s assets and tested commit. Publish from GitHub after the owner explicitly authorizes that draft.
 
 The Windows setup candidate is named Hollywood-Setup.exe in engineering outputs and Hollywood-Setup-x64-arm64.exe in a draft. Both names describe the same binary. To claim trusted Windows distribution, sign with the approved publisher identity, re-run qualification on the signed setup, and update its metadata and checksum. The optional macOS signing script in packaging/macos uses a Developer ID Application certificate and an existing notarytool keychain profile. It produces a stapled disk image for separate Gatekeeper and desktop installation qualification.

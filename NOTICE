@@ -1,0 +1,8 @@
+Hollywood CLI
+
+Hollywood CLI is an independent project inspired by the Hollywood terminal utility by Dustin Kirkland:
+https://github.com/dustinkirkland/hollywood
+
+The original Hollywood project is separately licensed under Apache-2.0. This notice does not change ownership or licensing of that project or any other third-party materials.
+
+Binary distributions include third-party license and notice files for bundled components. The .NET runtime license files are named DOTNET-LICENSE.txt and THIRD-PARTY-NOTICES.txt. The Windows installer includes INNO-SETUP-LICENSE.txt for the Inno Setup installer engine.
