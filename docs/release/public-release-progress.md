@@ -33,7 +33,7 @@ The [baseline automated run](https://github.com/krishna28004/Hollywood-CLI/actio
 
 ## Candidate verification
 
-The [0.2.0-beta.1 release rehearsal](https://github.com/krishna28004/Hollywood-CLI/actions/runs/46176931237) passed on source commit `936bcaf163611c6567d6504ae7be119930043a1d`. All six native jobs passed the build, regression harness, terminal integration checks, package extraction, architecture checks and standalone launch. The release job independently checked each asset's SHA-256, version and commit. This rehearsal predates the license commit; the release workflow is rerun against the licensed source commit.
+The [0.2.0-beta.1 release rehearsal](https://github.com/krishna28004/Hollywood-CLI/actions/runs/46233226025) passed on the licensed source commit `d105d82f5f3b8262b8ec0f71963f97661e017b9f`. All six native jobs passed the build, regression harness, terminal integration checks, package extraction, architecture checks and standalone launch. The Windows setup/rollback lane and final asset verification also passed. The separate [cross-platform CI run](https://github.com/krishna28004/Hollywood-CLI/actions/runs/46233226026) passed on the same commit. No release draft was created.
 
 Linux x64 and ARM64 and macOS Intel and Apple Silicon passed installation into isolated homes, fresh-shell command lookup, a rejected replacement, interactive PTY checks and uninstall. The tests covered opt-in PATH setup for Bash on all four runners and Zsh on the Mac runners. They verified that uninstall preserves unrelated shell profile edits.
 
