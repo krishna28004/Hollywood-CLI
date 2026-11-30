@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)] [string] $SetupPath,
     [Parameter(Mandatory)] [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[1-9][0-9]*)?$')] [string] $Version,
     [Parameter(Mandatory)] [ValidatePattern('^[a-f0-9]{40}$')] [string] $ExpectedCommit,
+    [Parameter(Mandatory)] [ValidatePattern('^[a-fA-F0-9]{64}$')] [string] $ExpectedUnsignedSha256,
     [Parameter(Mandatory)] [string] $OutputDirectory
 )
 
@@ -18,6 +19,7 @@ $metadata = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
 $hash = (Get-FileHash -LiteralPath $setup.FullName -Algorithm SHA256).Hash
 if ($metadata.version -cne $Version -or $metadata.sourceCommit -cne $ExpectedCommit -or
     $metadata.sha256 -ine $hash -or $metadata.appLicenseDeclared -ne $true -or
+    $metadata.unsignedSha256 -ine $ExpectedUnsignedSha256 -or
     $metadata.installerSignatureStatus -cne 'Valid' -or
     (($metadata.architectures | Sort-Object) -join ',') -cne 'win-arm64,win-x64') {
     throw 'The installer metadata does not match the reviewed release version, source, or file.'
@@ -37,8 +39,11 @@ $schema = 'https://aka.ms/winget-manifest'
 $schemaVersion = '1.9.0'
 $common = "PackageIdentifier: $id`nPackageVersion: '$Version'"
 $target = Join-Path $OutputDirectory "manifests/k/Krishna28004/HollywoodCLI/$Version"
+$releaseTarget = Join-Path $OutputDirectory "release/v$Version"
 
-if (Test-Path -LiteralPath $target) { throw "Choose a new output directory. Version already exists: $target" }
+if ((Test-Path -LiteralPath $target) -or (Test-Path -LiteralPath $releaseTarget)) {
+    throw "Choose a new output directory. Version $Version already exists."
+}
 $directory = [IO.Directory]::CreateDirectory($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($target))
 $files = [ordered]@{
     "$id.yaml" = @"
@@ -96,4 +101,15 @@ foreach ($file in $files.GetEnumerator()) {
 
 & winget validate --manifest $directory.FullName
 if ($LASTEXITCODE -ne 0) { throw "WinGet validation failed. Manifests are at $($directory.FullName)." }
+
+$release = [IO.Directory]::CreateDirectory($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($releaseTarget))
+$releaseSetup = Join-Path $release.FullName $setupName
+[IO.File]::Copy($setup.FullName, $releaseSetup)
+if ((Get-FileHash -LiteralPath $releaseSetup -Algorithm SHA256).Hash -ine $hash) {
+    Remove-Item -LiteralPath $releaseSetup
+    throw 'The copied setup does not match the signed file.'
+}
+[IO.File]::WriteAllText((Join-Path $release.FullName 'SHA256SUMS.txt'),
+    "$($hash.ToLowerInvariant())  $setupName`n", [Text.Encoding]::ASCII)
 Write-Host "Validated manifests: $($directory.FullName)"
+Write-Host "Windows release assets: $($release.FullName)"

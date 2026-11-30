@@ -161,7 +161,7 @@ jobs:
               hollywood-win-arm64.zip) source=candidates/hollywood-win-arm64 ;;
               hollywood-linux-x64.tar.gz) source=candidates/hollywood-linux-x64 ;;
               hollywood-linux-arm64.tar.gz) source=candidates/hollywood-linux-arm64 ;;
-              Hollywood-Setup-x64-arm64.exe)
+              Hollywood-Setup-unsigned-preview.exe)
                 source=candidates/hollywood-windows-setup-validation
                 (cd "$source"; sha256sum --strict --check Hollywood-Setup.exe.sha256)
                 cp "$source/Hollywood-Setup.exe" "release-assets/$name"
