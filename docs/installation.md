@@ -6,6 +6,8 @@ Hollywood CLI has no public release or package-manager listing yet. This guide c
 
 ## Windows setup
 
+The planned Windows quick start is `winget install --id Krishna28004.HollywoodCLI --exact --source winget`. That command becomes available once Microsoft accepts the package into the WinGet catalog. After installation, reopen your terminal once and type `hollywood` from any directory. WinGet and the installer handle the download and persistent user PATH registration. See the [WinGet release checklist](../packaging/windows/winget.md) for status.
+
 1. Open the verified `Hollywood-Setup.exe` candidate. The same setup contains x64 and ARM64 payloads and selects the appropriate one.
 2. Keep the default per-user location or choose a directory you own. Setup registers the command and keeps settings on upgrade.
 3. Open a new PowerShell, CMD, or Git Bash window and type `hollywood`. Setup displays `hollywood-cli` if it detects a collision.
