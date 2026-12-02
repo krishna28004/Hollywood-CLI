@@ -20,6 +20,7 @@ internal sealed class PosixTerminalSession : ITerminalSession
     private int escapeState;
     private long escapeStarted;
     private int sequenceLength;
+    private readonly byte[] sequence = new byte[16];
     private int utf8ContinuationBytes;
 
     private PosixTerminalSession() { }
@@ -91,9 +92,10 @@ internal sealed class PosixTerminalSession : ITerminalSession
         }
     }
 
-    public bool TryReadKey(out ConsoleKey key)
+    public bool TryReadKey(out ConsoleKey key, out bool shift)
     {
         key = default;
+        shift = false;
         while (ReadByte(0, out var input) == 1)
         {
             if (utf8ContinuationBytes > 0)
@@ -110,14 +112,25 @@ internal sealed class PosixTerminalSession : ITerminalSession
             }
             if (escapeState is 2 or 3)
             {
-                sequenceLength++;
-                if (sequenceLength > 16) { escapeState = 0; continue; }
                 if (input is >= 0x40 and <= 0x7e)
                 {
-                    key = TranslateSequence(input, escapeState);
+                    var parameters = sequence.AsSpan(0, Math.Min(sequenceLength, sequence.Length));
+                    if (escapeState == 2 &&
+                        ((input == (byte)'u' && parameters.SequenceEqual("32;2"u8)) ||
+                         (input == (byte)'~' && parameters.SequenceEqual("27;2;32"u8))))
+                    {
+                        key = ConsoleKey.Spacebar;
+                        shift = true;
+                    }
+                    else if (escapeState == 2 && input == (byte)'~' && parameters.SequenceEqual("19"u8))
+                        key = ConsoleKey.F8;
+                    else
+                        key = TranslateSequence(input, escapeState);
                     escapeState = 0;
                     if (key != ConsoleKey.NoName) return true;
                 }
+                else if (sequenceLength < sequence.Length)
+                    sequence[sequenceLength++] = input;
                 continue;
             }
             if (input == 0x1b) { escapeState = 1; escapeStarted = Stopwatch.GetTimestamp(); continue; }
@@ -126,7 +139,11 @@ internal sealed class PosixTerminalSession : ITerminalSession
             if (input is >= 0xE0 and <= 0xEF) { utf8ContinuationBytes = 2; key = ConsoleKey.NoName; return true; }
             if (input is >= 0xF0 and <= 0xF4) { utf8ContinuationBytes = 3; key = ConsoleKey.NoName; return true; }
             if ((input & 0xC0) == 0x80) continue;
-            if (TryTranslateByte(input, out key)) return true;
+            if (TryTranslateByte(input, out key))
+            {
+                shift = input == (byte)'L';
+                return true;
+            }
         }
         if (escapeState == 1 && Stopwatch.GetElapsedTime(escapeStarted) >= TimeSpan.FromMilliseconds(40))
         {

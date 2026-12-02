@@ -29,6 +29,24 @@ owns_link() {
     [ -L "$1" ] && [ "$(readlink "$1")" = "$binary" ]
 }
 
+matrix_launcher='#!/bin/sh
+# Hollywood CLI managed cmatrix launcher
+exec "$HOME/.local/share/hollywood-cli/hollywood" --cmatrix "$@"'
+
+owns_matrix_launcher() {
+    [ -f "$1" ] && [ ! -L "$1" ] && [ "$(cat "$1")" = "$matrix_launcher" ]
+}
+
+install_matrix_launcher() {
+    matrix_path=$bin_dir/cmatrix
+    if owns_matrix_launcher "$matrix_path"; then return 0; fi
+    if command -v cmatrix >/dev/null 2>&1 || [ -e "$matrix_path" ] || [ -L "$matrix_path" ]; then
+        return 1
+    fi
+    (set -C; printf '%s\n' "$matrix_launcher" > "$matrix_path") || return 1
+    chmod 755 "$matrix_path" || { rm -f "$matrix_path"; return 1; }
+}
+
 path_has_dir() {
     wanted=$1
     remaining=$PATH:
@@ -159,6 +177,7 @@ if [ "$mode" = uninstall ]; then
         for name in hollywood hollywood-cli; do
             if owns_link "$bin_dir/$name"; then rm "$bin_dir/$name"; fi
         done
+        if owns_matrix_launcher "$bin_dir/cmatrix"; then rm "$bin_dir/cmatrix"; fi
     fi
     rm -f "$binary" "$marker" "$app/.command-directory" "$app/uninstall.sh"
     rmdir "$app" 2>/dev/null || :
@@ -250,20 +269,20 @@ if ! mv -f "$temp" "$binary"; then
 fi
 temp=
 fresh=no
+temp=$(mktemp "$app/.hollywood.XXXXXXXX")
+cp "$script_dir/install.sh" "$temp"
+chmod 755 "$temp"
+[ ! -d "$app/uninstall.sh" ] && [ ! -L "$app/uninstall.sh" ] ||
+    fail 'The destination uninstall script is a directory or symlink.'
+mv -f "$temp" "$app/uninstall.sh"
+temp=
 if [ -n "$profile_one" ]; then
-    # An older installation's uninstall script does not know about profile edits.
-    temp=$(mktemp "$app/.hollywood.XXXXXXXX")
-    cp "$script_dir/install.sh" "$temp"
-    chmod 755 "$temp"
-    [ ! -d "$app/uninstall.sh" ] || fail 'The destination uninstall script is a directory.'
-    mv -f "$temp" "$app/uninstall.sh"
-    temp=
     enable_profile "$profile_one"
     if [ -n "$profile_two" ]; then enable_profile "$profile_two"; fi
-elif [ ! -f "$app/uninstall.sh" ]; then
-    [ ! -e "$app/uninstall.sh" ] && [ ! -L "$app/uninstall.sh" ] ||
-        fail 'The destination uninstall script is not a regular file.'
-    cp "$script_dir/install.sh" "$app/uninstall.sh"
-    chmod u+x "$app/uninstall.sh"
 fi
 printf 'Installed %s. Open a new terminal and type %s.\n' "$version" "$command_name"
+if install_matrix_launcher; then
+    printf '%s\n' 'Type cmatrix for full-window digital rain.'
+else
+    printf 'For digital rain, type %s --cmatrix.\n' "$command_name"
+fi

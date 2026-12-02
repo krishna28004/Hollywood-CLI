@@ -35,17 +35,22 @@ try
     var animatedBytes = session.CapturedByteCount;
     if (animatedBytes <= firstFrameBytes) throw new InvalidOperationException("No terminal output arrived after the first frame; animation did not progress.");
 
-    foreach (var key in new byte[] { (byte)'t', (byte)'l', (byte)'x', (byte)' ', (byte)'x', (byte)'x' })
+    foreach (var key in new byte[] { (byte)'t', (byte)'l', (byte)'L', (byte)'x', (byte)' ' })
         await session.SendKeyAsync(key);
     await Task.Delay(300);
+    if (session.CapturedText.Contains("PAUSED", StringComparison.Ordinal)) throw new InvalidOperationException("Plain Space paused the animation.");
+    await session.SendKeysAsync("\u001b[19~"u8.ToArray());
+    await Task.Delay(300);
     if (session.HasExited) throw new InvalidOperationException("A supported shortcut or ordinary key unexpectedly exited the scene.");
-    if (!session.CapturedText.Contains("PAUSED", StringComparison.Ordinal)) throw new InvalidOperationException("Space did not pause the animation/status indicator.");
-    await session.SendKeyAsync((byte)' ');
+    if (!session.CapturedText.Contains("PAUSED", StringComparison.Ordinal)) throw new InvalidOperationException("F8 did not pause the animation/status indicator.");
+    await session.SendKeysAsync("\u001b[19~"u8.ToArray());
     for (var i = 0; i < 20; i++) await session.SendKeyAsync((byte)'x');
     await Task.Delay(400);
     if (!session.CapturedText.Contains("INPUT [", StringComparison.Ordinal)) throw new InvalidOperationException("Keyboard activity indicator was not rendered.");
     var ignoredKeyBytes = session.CapturedByteCount;
-    await Task.Delay(400);
+    var motionDeadline = Stopwatch.StartNew();
+    while (session.CapturedByteCount <= ignoredKeyBytes && motionDeadline.Elapsed < TimeSpan.FromSeconds(2))
+        await Task.Delay(50);
     if (session.CapturedByteCount <= ignoredKeyBytes) throw new InvalidOperationException("Animation stopped after activity input.");
 
     session.Resize(new PseudoConsoleSession.Coord(42, 12));
@@ -91,7 +96,17 @@ try
     await cancelSession.SendKeyAsync((byte)'q');
     if (!await cancelSession.WaitForExitAsync(TimeSpan.FromSeconds(5)) || cancelSession.ExitCode != 0) throw new InvalidOperationException("Q did not exit cleanly.");
 
-    Console.WriteLine($"PASS: ConPTY scene/animation (+{animatedBytes - firstFrameBytes} bytes), typing activity, pause/resume, resize, Q/Escape and Ctrl+C exit, cursor restoration.");
+    using var rainSession = new PseudoConsoleSession(executable, new PseudoConsoleSession.Coord(80, 24), matrixRain: true);
+    await rainSession.StartAsync();
+    await Task.Delay(700);
+    var rainBytes = rainSession.CapturedByteCount;
+    await Task.Delay(500);
+    if (rainBytes < 100 || rainSession.CapturedByteCount <= rainBytes || rainSession.CapturedText.Contains("HOLLYWOOD SIM", StringComparison.Ordinal))
+        throw new InvalidOperationException("Standalone Matrix rain did not animate across the terminal.");
+    await rainSession.SendKeyAsync((byte)'q');
+    if (!await rainSession.WaitForExitAsync(TimeSpan.FromSeconds(5)) || rainSession.ExitCode != 0)
+        throw new InvalidOperationException("Standalone Matrix rain did not exit on Q.");
+    Console.WriteLine($"PASS: ConPTY dashboard and Matrix rain, typing activity, pause/resume, resize, Q/Escape and Ctrl+C exit, cursor restoration.");
     return 0;
 }
 catch (Exception exception)
@@ -106,6 +121,7 @@ internal sealed class PseudoConsoleSession : IDisposable
     private const uint ExtendedStartupInfoPresent = 0x00080000;
     private readonly string executable;
     private readonly Coord initialSize;
+    private readonly bool matrixRain;
     private IntPtr pseudoConsole;
     private IntPtr processHandle;
     private IntPtr threadHandle;
@@ -114,7 +130,12 @@ internal sealed class PseudoConsoleSession : IDisposable
     private Task? drainTask;
     private readonly BoundedCapture capture = new(1_000_000);
 
-    public PseudoConsoleSession(string executablePath, Coord size) { executable = executablePath; initialSize = size; }
+    public PseudoConsoleSession(string executablePath, Coord size, bool matrixRain = false)
+    {
+        executable = executablePath;
+        initialSize = size;
+        this.matrixRain = matrixRain;
+    }
     public string CapturedText => capture.Text;
     public int CapturedByteCount => capture.Length;
     public bool HasExited => processHandle != IntPtr.Zero && WaitForSingleObject(processHandle, 0) == 0;
@@ -142,6 +163,7 @@ internal sealed class PseudoConsoleSession : IDisposable
 
                 var startup = new StartupInfoEx { StartupInfo = new StartupInfo { Cb = Marshal.SizeOf<StartupInfoEx>() }, AttributeList = attributeBuffer };
                 var commandLine = new StringBuilder($"\"{executable}\" --no-config");
+                if (matrixRain) commandLine.Append(" --cmatrix");
                 if (!CreateProcess(null, commandLine, IntPtr.Zero, IntPtr.Zero, false, ExtendedStartupInfoPresent, IntPtr.Zero, Path.GetDirectoryName(executable), ref startup, out var processInfo))
                     throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not launch the target process under ConPTY.");
                 processHandle = processInfo.Process;
@@ -175,10 +197,12 @@ internal sealed class PseudoConsoleSession : IDisposable
         if (result != 0) Marshal.ThrowExceptionForHR(result);
     }
 
-    public async Task SendKeyAsync(byte key)
+    public Task SendKeyAsync(byte key) => SendKeysAsync([key]);
+
+    public async Task SendKeysAsync(byte[] keys)
     {
         if (input is null) throw new InvalidOperationException("ConPTY input is not available.");
-        await input.WriteAsync(new[] { key });
+        await input.WriteAsync(keys);
         await input.FlushAsync();
     }
 

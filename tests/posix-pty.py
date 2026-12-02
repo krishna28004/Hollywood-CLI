@@ -22,11 +22,11 @@ def visible_text(data):
 
 
 class Session:
-    def __init__(self, executable, columns=80, rows=24):
+    def __init__(self, executable, columns=80, rows=24, args=()):
         self.pid, self.master = pty.fork()
         if self.pid == 0:
             os.environ.setdefault("TERM", "xterm-256color")
-            os.execv(executable, [executable])
+            os.execv(executable, [executable, "--no-config", *args])
         self.output = bytearray()
         self.status = None
         self.set_size(columns, rows)
@@ -128,6 +128,14 @@ def main():
         if len(session.output) <= before_keys:
             raise AssertionError("animation stopped after ordinary keys were pressed")
 
+        session.send(b" ")
+        session.read_for(0.3)
+        if b"PAUSED" in session.output:
+            raise AssertionError("plain Space paused the simulation")
+        session.send(b"\x1b[32;2u")
+        session.wait_for("PAUSED")
+        session.send(b"\x1b[19~")
+
         session.set_size(12, 5)
         session.wait_for("RESIZE")
         session.set_size(120, 30)
@@ -173,6 +181,21 @@ def main():
             raise AssertionError("SIGTERM did not restore cursor visibility")
     finally:
         terminate.close()
+
+    rain = Session(executable, args=("--cmatrix",))
+    try:
+        rain.read_for(1)
+        first = len(rain.output)
+        rain.read_for(0.5)
+        if first < 100 or len(rain.output) <= first or b"HOLLYWOOD SIM" in rain.output:
+            raise AssertionError("Matrix rain did not animate across a standalone scene")
+        rain.send(b"\x1b[27;2;32~")
+        rain.wait_for("PAUSED")
+        rain.send(b"q")
+        if rain.wait_exit() != 0 or b"\x1b[?25h" not in rain.output:
+            raise AssertionError("Matrix rain did not exit and restore the terminal")
+    finally:
+        rain.close()
 
     print("PASS: POSIX PTY scene, activity keys, Q/Escape, resize, Ctrl+C/SIGTERM, cursor restoration")
     return 0

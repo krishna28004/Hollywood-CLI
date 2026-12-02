@@ -167,6 +167,14 @@ function Run-InstallLifecycle([string] $TargetDir, [string] $ProcessPath, [strin
         Assert ($bashLauncherContent.StartsWith('#!/usr/bin/env bash')) 'Git Bash launcher is missing its Bash shebang.'
         Assert ($bashLauncherContent.Contains('exec winpty "$APP" "$@"')) 'Git Bash launcher does not use winpty for mintty sessions.'
         Assert-CommandWorks $command $target
+        $matrixLauncher = Join-Path $target 'cmatrix.cmd'
+        if (Test-Path -LiteralPath $matrixLauncher) {
+            Assert-CommandWorks 'cmatrix' $target
+            $matrix = Invoke-CapturedProcess $env:ComSpec '/d /c cmatrix --no-config --snapshot --seed 42' $env:WINDIR (Get-EffectivePath)
+            Assert ($matrix.ExitCode -eq 0 -and $matrix.Output.Trim() -and -not $matrix.Output.Contains('HOLLYWOOD SIM')) 'cmatrix did not select the standalone rain scene.'
+        } else {
+            Assert ((Get-Content -LiteralPath $log -Raw).Contains('cmatrix alias unavailable')) 'Setup did not report why the cmatrix launcher was skipped.'
+        }
 
         if (-not $SkipRepeatAndRepairChecks) {
             $exit = Start-Setup $setup $target $log $ProcessPath
@@ -227,6 +235,7 @@ function Run-InstallLifecycle([string] $TargetDir, [string] $ProcessPath, [strin
         Assert (-not (Test-Path -LiteralPath (Join-Path $target 'versions'))) 'Uninstall left the installed application payload behind.'
         Assert (-not (Test-Path -LiteralPath (Join-Path $target "$command.cmd"))) 'Uninstall left the generated CMD launcher behind.'
         Assert (-not (Test-Path -LiteralPath $bashLauncher)) 'Uninstall left the generated Bash launcher behind.'
+        Assert (-not (Test-Path -LiteralPath $matrixLauncher) -and -not (Test-Path -LiteralPath (Join-Path $target 'cmatrix'))) 'Uninstall left a generated cmatrix launcher behind.'
         $coverage = @('install', 'command lookup from another directory')
         if (-not $SkipRepeatAndRepairChecks) { $coverage += @('repeated install', 'repair') }
         if ($UpgradeInstaller) { $coverage += 'upgrade' }

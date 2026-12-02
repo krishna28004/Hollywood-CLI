@@ -133,9 +133,10 @@ internal sealed class WindowsTerminalSession : ITerminalSession
         catch (InvalidOperationException) { return false; }
     }
 
-    public bool TryReadKey(out ConsoleKey key)
+    public bool TryReadKey(out ConsoleKey key, out bool shift)
     {
         key = default;
+        shift = false;
         if (!GetNumberOfConsoleInputEvents(inputHandle, out var available) || available == 0) return false;
         while (available-- > 0)
         {
@@ -145,6 +146,7 @@ internal sealed class WindowsTerminalSession : ITerminalSession
             if ((record.KeyEvent.ControlKeyState & 0x000F) != 0) continue;
             if (record.KeyEvent.VirtualKeyCode is 0x10 or 0x11 or 0x12 or 0x14 or 0x5B or 0x5C) continue;
             key = (ConsoleKey)record.KeyEvent.VirtualKeyCode;
+            shift = (record.KeyEvent.ControlKeyState & 0x0010) != 0;
             return true;
         }
         return false;

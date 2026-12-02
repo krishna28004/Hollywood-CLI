@@ -67,6 +67,7 @@ AppsAndFeaturesEntries:
 Commands:
   - hollywood
   - hollywood-cli
+  - cmatrix
 Installers:
   - Architecture: x64
     InstallerUrl: $url

@@ -6,7 +6,7 @@ internal interface ITerminalSession : IDisposable
     int Height { get; }
     TextWriter Output { get; }
     bool RefreshSize();
-    bool TryReadKey(out ConsoleKey key);
+    bool TryReadKey(out ConsoleKey key, out bool shift);
 }
 
 internal static class TerminalSessionFactory

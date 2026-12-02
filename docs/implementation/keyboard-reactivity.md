@@ -6,7 +6,7 @@ Hollywood measures only the count of logical key events delivered by its own int
 
 The central scheduler passes activity to every visual module. Module update elapsed time is scaled independently from the terminal presentation rate. Idle frames are capped at 6 FPS; active frames use the configured cap, up to 60 FPS. Reduced-motion clamps activity and slows simulation updates. Pausing suppresses module updates. Real telemetry, if added later, must not consume this simulation activity signal.
 
-Shortcuts: Q or Escape exits; Ctrl+C cancels; Space pauses/resumes; T cycles themes; L cycles focus/auto/dense layouts. Other recognized keys only raise activity. `--keyboard-reactive on|off` overrides the version 1 JSON `keyboardReactive` object.
+Use Q or Escape to exit, Ctrl+C to cancel, Shift+Space or F8 to pause and resume, T to change themes, and Shift+L to cycle layouts. Use F8 if the terminal does not report a Shift modifier for Space. Other recognized keys raise activity. `--keyboard-reactive on|off` overrides the version 1 JSON `keyboardReactive` object.
 
 ## Implementation
 

@@ -84,14 +84,14 @@ public sealed class VtRenderer
         if (ColorMode == "16color") return style switch
         {
             1 => ThemeIndex switch { 1 => "\u001b[1;96m", 4 => "\u001b[1;33m", _ => "\u001b[1;92m" },
-            2 => ThemeIndex switch { 1 => "\u001b[1;96m", 4 => "\u001b[93m", _ => "\u001b[1;96m" },
+            2 => ThemeIndex switch { 1 => "\u001b[1;96m", 3 => "\u001b[1;92m", 4 => "\u001b[93m", _ => "\u001b[1;96m" },
             3 => "\u001b[1;93m", 4 => "\u001b[1;33m", 5 => "\u001b[1;91m", 6 => "\u001b[37m", 7 => "\u001b[1;97m",
             _ => "\u001b[92m"
         };
         return style switch
         {
-            1 => ThemeIndex switch { 1 => "\u001b[1;38;5;48m", 4 => "\u001b[1;38;5;214m", _ => "\u001b[1;92m" },
-            2 => ThemeIndex switch { 1 => "\u001b[1;38;5;51m", 4 => "\u001b[38;5;220m", _ => "\u001b[1;96m" },
+            1 => ThemeIndex switch { 1 => "\u001b[1;38;5;48m", 3 => "\u001b[38;5;28m", 4 => "\u001b[1;38;5;214m", _ => "\u001b[1;92m" },
+            2 => ThemeIndex switch { 1 => "\u001b[1;38;5;51m", 3 => "\u001b[38;5;46m", 4 => "\u001b[38;5;220m", _ => "\u001b[1;96m" },
             3 => ThemeIndex == 1 ? "\u001b[1;38;5;220m" : "\u001b[1;93m",
             4 => ThemeIndex == 1 ? "\u001b[1;38;5;201m" : ThemeIndex == 4 ? "\u001b[38;5;208m" : "\u001b[93m",
             5 => "\u001b[1;91m", 6 => "\u001b[38;5;250m", 7 => "\u001b[1;97m",

@@ -74,6 +74,7 @@ var
   ExistingInstallDir: String;
   InstallFailed: Boolean;
   InstallFailureMessage: String;
+  MatrixCommandInstalled: Boolean;
 
 function MoveFileExW(ExistingFileName, NewFileName: String; Flags: Cardinal): Boolean;
   external 'MoveFileExW@kernel32.dll stdcall';
@@ -363,6 +364,53 @@ begin
     'exec "$APP" "$@"' + #10;
 end;
 
+function MatrixLauncherContent(IsBash: Boolean; Command: String): AnsiString;
+begin
+  if IsBash then
+    Result := '#!/usr/bin/env bash' + #10 +
+      'exec "$(dirname -- "${BASH_SOURCE[0]}")/' + Command + '" --cmatrix "$@"' + #10
+  else
+    Result := '@echo off' + #13#10 +
+      '"%~dp0' + Command + '.cmd" --cmatrix %*' + #13#10;
+end;
+
+function IsMatrixLauncher(FileName: String; IsBash: Boolean): Boolean;
+var
+  Content: AnsiString;
+begin
+  Result := LoadStringFromFile(FileName, Content) and
+    ((Content = MatrixLauncherContent(IsBash, 'hollywood')) or
+     (Content = MatrixLauncherContent(IsBash, 'hollywood-cli')));
+end;
+
+function InstallMatrixCommand(Dir: String): Boolean;
+var
+  BashPath, CmdPath: String;
+  HadBash: Boolean;
+  OldBash: AnsiString;
+begin
+  Result := False;
+  BashPath := AddBackslash(Dir) + 'cmatrix';
+  CmdPath := BashPath + '.cmd';
+  HadBash := FileExists(BashPath);
+  if (FindCommandOwner('cmatrix') <> '') or DirExists(BashPath) or DirExists(CmdPath) or
+    FileExists(BashPath + '.exe') or FileExists(BashPath + '.bat') or FileExists(BashPath + '.com') or
+    (HadBash and not IsMatrixLauncher(BashPath, True)) or
+    (FileExists(CmdPath) and not IsMatrixLauncher(CmdPath, False)) then
+    Exit;
+  if HadBash and not LoadStringFromFile(BashPath, OldBash) then
+    Exit;
+  if not AtomicWriteLauncher(BashPath, MatrixLauncherContent(True, SelectedCommand)) then
+    Exit;
+  Result := AtomicWriteLauncher(CmdPath, MatrixLauncherContent(False, SelectedCommand));
+  if not Result then begin
+    if HadBash then
+      AtomicWriteLauncher(BashPath, OldBash)
+    else
+      DeleteFile(BashPath);
+  end;
+end;
+
 procedure RemoveGeneratedLauncher(FileName: String; IsBash: Boolean);
 var
   ActualContent: AnsiString;
@@ -567,6 +615,9 @@ begin
   else
     RemoveStaleLauncher(AppDir, 'hollywood');
 
+  MatrixCommandInstalled := InstallMatrixCommand(AppDir);
+  if not MatrixCommandInstalled then
+    Log('cmatrix alias unavailable; use ' + SelectedCommand + ' --cmatrix.');
   NotifyEnvironmentChanged;
 end;
 
@@ -581,9 +632,16 @@ begin
     if InstallFailed then
       WizardForm.FinishedLabel.Caption := 'Hollywood CLI could not be installed.' + #13#10 +
         InstallFailureMessage + #13#10 + 'The existing command and user configuration were preserved.'
-    else
+    else begin
       WizardForm.FinishedLabel.Caption := 'Hollywood CLI was installed successfully.' + #13#10 +
         'Open a new terminal and type ' + SelectedCommand + ' to start.';
+      if MatrixCommandInstalled then
+        WizardForm.FinishedLabel.Caption := WizardForm.FinishedLabel.Caption + #13#10 +
+          'Type cmatrix for full-window digital rain.'
+      else
+        WizardForm.FinishedLabel.Caption := WizardForm.FinishedLabel.Caption + #13#10 +
+          'For digital rain, type ' + SelectedCommand + ' --cmatrix.';
+    end;
   end;
 end;
 
@@ -600,6 +658,10 @@ var
   KeptCount: Integer;
 begin
   AppDir := ExpandConstant('{app}');
+  if IsMatrixLauncher(AddBackslash(AppDir) + 'cmatrix', True) then
+    DeleteFile(AddBackslash(AppDir) + 'cmatrix');
+  if IsMatrixLauncher(AddBackslash(AppDir) + 'cmatrix.cmd', False) then
+    DeleteFile(AddBackslash(AppDir) + 'cmatrix.cmd');
   if RegQueryStringValue(HKCU, AppInstallStateKey, CommandValueName, StoredCommand) and
     RegQueryStringValue(HKCU, AppInstallStateKey, RuntimeValueName, StoredRuntime) then begin
     SelectedCommand := StoredCommand;
