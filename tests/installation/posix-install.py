@@ -47,8 +47,8 @@ with tempfile.TemporaryDirectory(prefix="Hollywood install Ω ") as temp:
     run(installer, success=False, environment=dict(env, PATH=str(tools)))
     run(installer)
     check("hollywood")
-    check("cmatrix")
-    rain = run("/bin/sh", "-c", "cmatrix --no-config --snapshot --seed 42")
+    check("krishna")
+    rain = run("/bin/sh", "-c", "krishna --no-config --snapshot --seed 42")
     assert rain.strip() and "HOLLYWOOD SIM" not in rain
     run(installer)
     check("hollywood")
@@ -68,14 +68,14 @@ with tempfile.TemporaryDirectory(prefix="Hollywood install Ω ") as temp:
                    env=dict(env, XDG_CONFIG_HOME=str(root / "empty")), check=True)
     run(home / ".local/share/hollywood-cli/uninstall.sh", "--uninstall")
     run("/bin/sh", "-c", "command -v hollywood", success=False)
-    run("/bin/sh", "-c", "command -v cmatrix", success=False)
+    run("/bin/sh", "-c", "command -v krishna", success=False)
     assert config.read_text(encoding="utf-8") == '{"sentinel":true}\n'
 
     unrelated = bin_dir / "hollywood"
     unrelated.write_text("#!/bin/sh\nprintf unrelated\\n\n", encoding="ascii")
     unrelated.chmod(0o755)
     original = unrelated.read_bytes()
-    other_matrix = bin_dir / "cmatrix"
+    other_matrix = bin_dir / "krishna"
     other_matrix.write_bytes(original)
     other_matrix.chmod(0o755)
     run(installer)

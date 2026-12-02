@@ -67,7 +67,7 @@ AppsAndFeaturesEntries:
 Commands:
   - hollywood
   - hollywood-cli
-  - cmatrix
+  - krishna
 Installers:
   - Architecture: x64
     InstallerUrl: $url

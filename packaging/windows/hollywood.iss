@@ -390,10 +390,10 @@ var
   OldBash: AnsiString;
 begin
   Result := False;
-  BashPath := AddBackslash(Dir) + 'cmatrix';
+  BashPath := AddBackslash(Dir) + 'krishna';
   CmdPath := BashPath + '.cmd';
   HadBash := FileExists(BashPath);
-  if (FindCommandOwner('cmatrix') <> '') or DirExists(BashPath) or DirExists(CmdPath) or
+  if (FindCommandOwner('krishna') <> '') or DirExists(BashPath) or DirExists(CmdPath) or
     FileExists(BashPath + '.exe') or FileExists(BashPath + '.bat') or FileExists(BashPath + '.com') or
     (HadBash and not IsMatrixLauncher(BashPath, True)) or
     (FileExists(CmdPath) and not IsMatrixLauncher(CmdPath, False)) then
@@ -409,6 +409,17 @@ begin
     else
       DeleteFile(BashPath);
   end;
+end;
+
+procedure RemoveMatrixCommand(Dir, Command: String);
+var
+  Path: String;
+begin
+  Path := AddBackslash(Dir) + Command;
+  if IsMatrixLauncher(Path, True) then
+    DeleteFile(Path);
+  if IsMatrixLauncher(Path + '.cmd', False) then
+    DeleteFile(Path + '.cmd');
 end;
 
 procedure RemoveGeneratedLauncher(FileName: String; IsBash: Boolean);
@@ -616,8 +627,10 @@ begin
     RemoveStaleLauncher(AppDir, 'hollywood');
 
   MatrixCommandInstalled := InstallMatrixCommand(AppDir);
-  if not MatrixCommandInstalled then
-    Log('cmatrix alias unavailable; use ' + SelectedCommand + ' --cmatrix.');
+  if MatrixCommandInstalled then
+    RemoveMatrixCommand(AppDir, 'cmatrix')
+  else
+    Log('krishna alias unavailable; use ' + SelectedCommand + ' --cmatrix.');
   NotifyEnvironmentChanged;
 end;
 
@@ -637,7 +650,7 @@ begin
         'Open a new terminal and type ' + SelectedCommand + ' to start.';
       if MatrixCommandInstalled then
         WizardForm.FinishedLabel.Caption := WizardForm.FinishedLabel.Caption + #13#10 +
-          'Type cmatrix for full-window digital rain.'
+          'Type krishna for full-window digital rain.'
       else
         WizardForm.FinishedLabel.Caption := WizardForm.FinishedLabel.Caption + #13#10 +
           'For digital rain, type ' + SelectedCommand + ' --cmatrix.';
@@ -658,10 +671,8 @@ var
   KeptCount: Integer;
 begin
   AppDir := ExpandConstant('{app}');
-  if IsMatrixLauncher(AddBackslash(AppDir) + 'cmatrix', True) then
-    DeleteFile(AddBackslash(AppDir) + 'cmatrix');
-  if IsMatrixLauncher(AddBackslash(AppDir) + 'cmatrix.cmd', False) then
-    DeleteFile(AddBackslash(AppDir) + 'cmatrix.cmd');
+  RemoveMatrixCommand(AppDir, 'krishna');
+  RemoveMatrixCommand(AppDir, 'cmatrix');
   if RegQueryStringValue(HKCU, AppInstallStateKey, CommandValueName, StoredCommand) and
     RegQueryStringValue(HKCU, AppInstallStateKey, RuntimeValueName, StoredRuntime) then begin
     SelectedCommand := StoredCommand;
