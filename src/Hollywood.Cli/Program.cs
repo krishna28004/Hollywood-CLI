@@ -126,7 +126,7 @@ internal static class Program
             // Bound input work per frame and never retain the key identity.
             for (var inputCount = 0; inputCount < KeyboardActivityController.MaximumEventsPerUpdate && terminal.TryReadKey(out var key, out var shift); inputCount++)
             {
-                if (key is ConsoleKey.Q or ConsoleKey.Escape) return;
+                if (key == ConsoleKey.Escape || (key == ConsoleKey.Q && (rain is null || shift))) return;
                 if ((key == ConsoleKey.Spacebar && shift) || key == ConsoleKey.F8)
                 {
                     paused = !paused;
@@ -342,7 +342,7 @@ internal static class Program
     private static string ThemeKey(int theme) => theme switch { 0 => "classic", 1 => "cyberpunk", 2 => "soc", 3 => "matrix", 4 => "retro", _ => "" };
     private static string ThemeName(int theme) => theme switch { 1 => "CYBERPUNK", 2 => "SOC", 3 => "MATRIX", 4 => "RETRO AMBER", _ => "CLASSIC" };
 
-    private static void PrintHelp() => Console.WriteLine($"Hollywood CLI {Version}\n\nUsage: hollywood [--help|--version|--snapshot] [--cmatrix] [--config PATH|--no-config] [--theme classic|cyberpunk|soc|matrix|retro] [--panels 2|3|6|7|10] [--layout auto|focus|dense] [--speed slow|normal|fast] [--fps 1..60] [--keyboard-reactive on|off] [--reduced-motion] [--seed N]\n\nConfig: hollywood config path|show|validate [PATH]\nInteractive keys: Q/Esc quit, Ctrl+C cancel, Shift+Space or F8 pause/resume, T theme, Shift+L layout. Other keys anonymously increase simulation activity.\nAll displayed activity is synthetic; no network traffic is sent.");
+    private static void PrintHelp() => Console.WriteLine($"Hollywood CLI {Version}\n\nUsage: hollywood [--help|--version|--snapshot] [--cmatrix] [--config PATH|--no-config] [--theme classic|cyberpunk|soc|matrix|retro] [--panels 2|3|6|7|10] [--layout auto|focus|dense] [--speed slow|normal|fast] [--fps 1..60] [--keyboard-reactive on|off] [--reduced-motion] [--seed N]\n\nConfig: hollywood config path|show|validate [PATH]\nInteractive keys: Q/Esc quit, Ctrl+C cancel, Shift+Space or F8 pause/resume, T theme, Shift+L layout. In standalone rain, use Shift+Q or Esc to quit. Other keys anonymously increase simulation activity.\nAll displayed activity is synthetic; no network traffic is sent.");
 
     private static IVisualModule[] CreateModules(string[] enabled)
     {

@@ -390,10 +390,10 @@ var
   OldBash: AnsiString;
 begin
   Result := False;
-  BashPath := AddBackslash(Dir) + 'krishna';
+  BashPath := AddBackslash(Dir) + 'rain';
   CmdPath := BashPath + '.cmd';
   HadBash := FileExists(BashPath);
-  if (FindCommandOwner('krishna') <> '') or DirExists(BashPath) or DirExists(CmdPath) or
+  if (FindCommandOwner('rain') <> '') or DirExists(BashPath) or DirExists(CmdPath) or
     FileExists(BashPath + '.exe') or FileExists(BashPath + '.bat') or FileExists(BashPath + '.com') or
     (HadBash and not IsMatrixLauncher(BashPath, True)) or
     (FileExists(CmdPath) and not IsMatrixLauncher(CmdPath, False)) then
@@ -627,10 +627,12 @@ begin
     RemoveStaleLauncher(AppDir, 'hollywood');
 
   MatrixCommandInstalled := InstallMatrixCommand(AppDir);
-  if MatrixCommandInstalled then
-    RemoveMatrixCommand(AppDir, 'cmatrix')
+  if MatrixCommandInstalled then begin
+    RemoveMatrixCommand(AppDir, 'cmatrix');
+    RemoveMatrixCommand(AppDir, 'krishna');
+  end
   else
-    Log('krishna alias unavailable; use ' + SelectedCommand + ' --cmatrix.');
+    Log('rain alias unavailable; use ' + SelectedCommand + ' --cmatrix.');
   NotifyEnvironmentChanged;
 end;
 
@@ -650,7 +652,7 @@ begin
         'Open a new terminal and type ' + SelectedCommand + ' to start.';
       if MatrixCommandInstalled then
         WizardForm.FinishedLabel.Caption := WizardForm.FinishedLabel.Caption + #13#10 +
-          'Type krishna for full-window digital rain.'
+          'Type rain for full-window digital rain.'
       else
         WizardForm.FinishedLabel.Caption := WizardForm.FinishedLabel.Caption + #13#10 +
           'For digital rain, type ' + SelectedCommand + ' --cmatrix.';
@@ -671,6 +673,7 @@ var
   KeptCount: Integer;
 begin
   AppDir := ExpandConstant('{app}');
+  RemoveMatrixCommand(AppDir, 'rain');
   RemoveMatrixCommand(AppDir, 'krishna');
   RemoveMatrixCommand(AppDir, 'cmatrix');
   if RegQueryStringValue(HKCU, AppInstallStateKey, CommandValueName, StoredCommand) and

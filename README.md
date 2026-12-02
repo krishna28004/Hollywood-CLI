@@ -43,7 +43,7 @@ If you already have an installer build, open a new terminal after setup and ente
 
 ## Make it yours
 
-Run `krishna` after installing Hollywood CLI to fill the terminal with falling green characters. If that command name is already in use, run `hollywood --cmatrix`. When running from source, use `dotnet run --project src/Hollywood.Cli -- --cmatrix`.
+Run `rain` after installing Hollywood CLI to fill the terminal with falling green characters. Press **Shift+Q** to quit. If the command name is already in use, run `hollywood --cmatrix`. When running from source, use `dotnet run --project src/Hollywood.Cli -- --cmatrix`.
 
 Use **F8** to pause if your terminal sends Shift+Space as ordinary Space.
 

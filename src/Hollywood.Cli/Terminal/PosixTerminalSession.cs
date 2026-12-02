@@ -141,7 +141,7 @@ internal sealed class PosixTerminalSession : ITerminalSession
             if ((input & 0xC0) == 0x80) continue;
             if (TryTranslateByte(input, out key))
             {
-                shift = input == (byte)'L';
+                shift = input is >= (byte)'A' and <= (byte)'Z';
                 return true;
             }
         }

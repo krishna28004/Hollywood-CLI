@@ -198,6 +198,10 @@ def main():
         rain.send(b"\x1b[27;2;32~")
         rain.wait_for("PAUSED")
         rain.send(b"q")
+        rain.read_for(0.3)
+        if rain.exit_code() is not None:
+            raise AssertionError("plain q exited Matrix rain")
+        rain.send(b"Q")
         if rain.wait_exit() != 0 or b"\x1b[?25h" not in rain.output:
             raise AssertionError("Matrix rain did not exit and restore the terminal")
     finally:

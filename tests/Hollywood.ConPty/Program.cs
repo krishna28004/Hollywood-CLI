@@ -40,10 +40,21 @@ try
     await Task.Delay(300);
     if (session.CapturedText.Contains("PAUSED", StringComparison.Ordinal)) throw new InvalidOperationException("Plain Space paused the animation.");
     await session.SendKeysAsync("\u001b[19~"u8.ToArray());
-    await Task.Delay(300);
+    var pauseDeadline = Stopwatch.StartNew();
+    while (!session.CapturedText.Contains("PAUSED", StringComparison.Ordinal) && pauseDeadline.Elapsed < TimeSpan.FromSeconds(2))
+        await Task.Delay(50);
     if (session.HasExited) throw new InvalidOperationException("A supported shortcut or ordinary key unexpectedly exited the scene.");
     if (!session.CapturedText.Contains("PAUSED", StringComparison.Ordinal)) throw new InvalidOperationException("F8 did not pause the animation/status indicator.");
+    var resumeOffset = session.CapturedText.Length;
     await session.SendKeysAsync("\u001b[19~"u8.ToArray());
+    var resumeDeadline = Stopwatch.StartNew();
+    while (resumeDeadline.Elapsed < TimeSpan.FromSeconds(3))
+    {
+        if (session.CapturedText.AsSpan(resumeOffset).Contains("Q/ESC EXIT", StringComparison.Ordinal)) break;
+        await Task.Delay(50);
+    }
+    if (!session.CapturedText.AsSpan(resumeOffset).Contains("Q/ESC EXIT", StringComparison.Ordinal))
+        throw new InvalidOperationException("F8 did not redraw the dashboard after resuming.");
     for (var i = 0; i < 20; i++) await session.SendKeyAsync((byte)'x');
     await Task.Delay(400);
     if (!session.CapturedText.Contains("INPUT [", StringComparison.Ordinal)) throw new InvalidOperationException("Keyboard activity indicator was not rendered.");
@@ -104,8 +115,11 @@ try
     if (rainBytes < 100 || rainSession.CapturedByteCount <= rainBytes || rainSession.CapturedText.Contains("HOLLYWOOD SIM", StringComparison.Ordinal))
         throw new InvalidOperationException("Standalone Matrix rain did not animate across the terminal.");
     await rainSession.SendKeyAsync((byte)'q');
+    await Task.Delay(300);
+    if (rainSession.HasExited) throw new InvalidOperationException("Plain Q exited Matrix rain.");
+    await rainSession.SendKeyAsync((byte)'Q');
     if (!await rainSession.WaitForExitAsync(TimeSpan.FromSeconds(5)) || rainSession.ExitCode != 0)
-        throw new InvalidOperationException("Standalone Matrix rain did not exit on Q.");
+        throw new InvalidOperationException("Standalone Matrix rain did not exit on Shift+Q.");
     Console.WriteLine($"PASS: ConPTY dashboard and Matrix rain, typing activity, pause/resume, resize, Q/Escape and Ctrl+C exit, cursor restoration.");
     return 0;
 }

@@ -67,7 +67,7 @@ AppsAndFeaturesEntries:
 Commands:
   - hollywood
   - hollywood-cli
-  - krishna
+  - rain
 Installers:
   - Architecture: x64
     InstallerUrl: $url

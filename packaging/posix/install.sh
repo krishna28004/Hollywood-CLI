@@ -38,9 +38,9 @@ owns_matrix_launcher() {
 }
 
 install_matrix_launcher() {
-    matrix_path=$bin_dir/krishna
+    matrix_path=$bin_dir/rain
     if owns_matrix_launcher "$matrix_path"; then return 0; fi
-    if command -v krishna >/dev/null 2>&1 || [ -e "$matrix_path" ] || [ -L "$matrix_path" ]; then
+    if command -v rain >/dev/null 2>&1 || [ -e "$matrix_path" ] || [ -L "$matrix_path" ]; then
         return 1
     fi
     (set -C; printf '%s\n' "$matrix_launcher" > "$matrix_path") || return 1
@@ -177,7 +177,7 @@ if [ "$mode" = uninstall ]; then
         for name in hollywood hollywood-cli; do
             if owns_link "$bin_dir/$name"; then rm "$bin_dir/$name"; fi
         done
-        for name in krishna cmatrix; do
+        for name in rain krishna cmatrix; do
             if owns_matrix_launcher "$bin_dir/$name"; then rm "$bin_dir/$name"; fi
         done
     fi
@@ -284,8 +284,10 @@ if [ -n "$profile_one" ]; then
 fi
 printf 'Installed %s. Open a new terminal and type %s.\n' "$version" "$command_name"
 if install_matrix_launcher; then
-    if owns_matrix_launcher "$bin_dir/cmatrix"; then rm "$bin_dir/cmatrix"; fi
-    printf '%s\n' 'Type krishna for full-window digital rain.'
+    for name in krishna cmatrix; do
+        if owns_matrix_launcher "$bin_dir/$name"; then rm "$bin_dir/$name"; fi
+    done
+    printf '%s\n' 'Type rain for full-window digital rain.'
 else
     printf 'For digital rain, type %s --cmatrix.\n' "$command_name"
 fi

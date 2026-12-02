@@ -167,13 +167,13 @@ function Run-InstallLifecycle([string] $TargetDir, [string] $ProcessPath, [strin
         Assert ($bashLauncherContent.StartsWith('#!/usr/bin/env bash')) 'Git Bash launcher is missing its Bash shebang.'
         Assert ($bashLauncherContent.Contains('exec winpty "$APP" "$@"')) 'Git Bash launcher does not use winpty for mintty sessions.'
         Assert-CommandWorks $command $target
-        $matrixLauncher = Join-Path $target 'krishna.cmd'
+        $matrixLauncher = Join-Path $target 'rain.cmd'
         if (Test-Path -LiteralPath $matrixLauncher) {
-            Assert-CommandWorks 'krishna' $target
-            $matrix = Invoke-CapturedProcess $env:ComSpec '/d /c krishna --no-config --snapshot --seed 42' $env:WINDIR (Get-EffectivePath)
-            Assert ($matrix.ExitCode -eq 0 -and $matrix.Output.Trim() -and -not $matrix.Output.Contains('HOLLYWOOD SIM')) 'krishna did not select the standalone rain scene.'
+            Assert-CommandWorks 'rain' $target
+            $matrix = Invoke-CapturedProcess $env:ComSpec '/d /c rain --no-config --snapshot --seed 42' $env:WINDIR (Get-EffectivePath)
+            Assert ($matrix.ExitCode -eq 0 -and $matrix.Output.Trim() -and -not $matrix.Output.Contains('HOLLYWOOD SIM')) 'rain did not select the standalone rain scene.'
         } else {
-            Assert ((Get-Content -LiteralPath $log -Raw).Contains('krishna alias unavailable')) 'Setup did not report why the krishna launcher was skipped.'
+            Assert ((Get-Content -LiteralPath $log -Raw).Contains('rain alias unavailable')) 'Setup did not report why the rain launcher was skipped.'
         }
 
         if (-not $SkipRepeatAndRepairChecks) {
@@ -235,7 +235,7 @@ function Run-InstallLifecycle([string] $TargetDir, [string] $ProcessPath, [strin
         Assert (-not (Test-Path -LiteralPath (Join-Path $target 'versions'))) 'Uninstall left the installed application payload behind.'
         Assert (-not (Test-Path -LiteralPath (Join-Path $target "$command.cmd"))) 'Uninstall left the generated CMD launcher behind.'
         Assert (-not (Test-Path -LiteralPath $bashLauncher)) 'Uninstall left the generated Bash launcher behind.'
-        Assert (-not (Test-Path -LiteralPath $matrixLauncher) -and -not (Test-Path -LiteralPath (Join-Path $target 'krishna'))) 'Uninstall left a generated krishna launcher behind.'
+        Assert (-not (Test-Path -LiteralPath $matrixLauncher) -and -not (Test-Path -LiteralPath (Join-Path $target 'rain'))) 'Uninstall left a generated rain launcher behind.'
         $coverage = @('install', 'command lookup from another directory')
         if (-not $SkipRepeatAndRepairChecks) { $coverage += @('repeated install', 'repair') }
         if ($UpgradeInstaller) { $coverage += 'upgrade' }
