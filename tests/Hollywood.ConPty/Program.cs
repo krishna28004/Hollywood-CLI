@@ -109,9 +109,13 @@ try
 
     using var rainSession = new PseudoConsoleSession(executable, new PseudoConsoleSession.Coord(80, 24), matrixRain: true);
     await rainSession.StartAsync();
-    await Task.Delay(700);
+    var rainStartup = Stopwatch.StartNew();
+    while (rainSession.CapturedByteCount < 100 && !rainSession.HasExited && rainStartup.Elapsed < TimeSpan.FromSeconds(5))
+        await Task.Delay(50);
     var rainBytes = rainSession.CapturedByteCount;
-    await Task.Delay(500);
+    var rainMotion = Stopwatch.StartNew();
+    while (rainSession.CapturedByteCount <= rainBytes && !rainSession.HasExited && rainMotion.Elapsed < TimeSpan.FromSeconds(2))
+        await Task.Delay(50);
     if (rainBytes < 100 || rainSession.CapturedByteCount <= rainBytes || rainSession.CapturedText.Contains("HOLLYWOOD SIM", StringComparison.Ordinal))
         throw new InvalidOperationException("Standalone Matrix rain did not animate across the terminal.");
     await rainSession.SendKeyAsync((byte)'q');
