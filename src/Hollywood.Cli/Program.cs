@@ -127,9 +127,20 @@ internal static class Program
             for (var inputCount = 0; inputCount < KeyboardActivityController.MaximumEventsPerUpdate && terminal.TryReadKey(out var key, out var shift); inputCount++)
             {
                 if (key is ConsoleKey.Q or ConsoleKey.Escape) return;
-                if ((key == ConsoleKey.Spacebar && shift) || key == ConsoleKey.F8) { paused = !paused; activity.SetPaused(paused); continue; }
+                if ((key == ConsoleKey.Spacebar && shift) || key == ConsoleKey.F8)
+                {
+                    paused = !paused;
+                    activity.SetPaused(paused);
+                    renderer.Invalidate();
+                    continue;
+                }
                 if (rain is null && key == ConsoleKey.T) { renderer.ThemeIndex = (renderer.ThemeIndex + 1) % 5; renderer.Invalidate(); continue; }
-                if (rain is null && key == ConsoleKey.L && shift) { requestedCount = requestedCount switch { 2 => 7, 7 => 10, _ => 2 }; continue; }
+                if (rain is null && key == ConsoleKey.L && shift)
+                {
+                    requestedCount = requestedCount switch { 2 => 7, 7 => 10, _ => 2 };
+                    renderer.Invalidate();
+                    continue;
+                }
                 activity.RecordKeyEvent();
             }
 

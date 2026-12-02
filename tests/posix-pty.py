@@ -110,7 +110,7 @@ def main():
     if snapshot.returncode != 0 or not snapshot.stdout or b"\x1b" in snapshot.stdout:
         raise AssertionError("redirected snapshot must produce plain text and exit cleanly")
 
-    session = Session(executable)
+    session = Session(executable, columns=120, rows=30)
     try:
         session.wait_for("UBUNTU 24.04")
         terminal_attributes = termios.tcgetattr(session.master)
@@ -132,6 +132,12 @@ def main():
         session.read_for(0.3)
         if b"PAUSED" in session.output:
             raise AssertionError("plain Space paused the simulation")
+        session.send(b"l")
+        session.read_for(0.3)
+        if b"NETWORK MAP" in session.output:
+            raise AssertionError("plain l switched to the dense layout")
+        session.send(b"L")
+        session.wait_for("NETWORK MAP")
         session.send(b"\x1b[32;2u")
         session.wait_for("PAUSED")
         session.send(b"\x1b[19~")
