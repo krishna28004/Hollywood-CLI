@@ -7,20 +7,26 @@ public sealed class VtRenderer
 {
     private readonly TextWriter writer;
     private Cell[]? previous;
+    private readonly StringBuilder output = new(8192);
+    private readonly string?[] palette = new string?[256];
     private int width;
     private int height;
-    public int ThemeIndex { get; set; } = 0;
-    public string ColorMode { get; set; } = "auto";
+    public int ThemeIndex { get; set { if (field != value) Invalidate(); field = value; } }
+    public string ColorMode { get; set { if (field != value) Invalidate(); field = value; } } = "auto";
 
     public VtRenderer(TextWriter? writer = null) => this.writer = writer ?? Console.Out;
 
-    public void Invalidate() => previous = null;
+    public void Invalidate()
+    {
+        previous = null;
+        Array.Clear(palette);
+    }
 
     public void Write(Canvas canvas)
     {
-        var current = canvas.CopyCells();
         var resized = width != canvas.Width || height != canvas.Height;
-        var output = new StringBuilder(Math.Min(current.Length * 2, 48_000));
+        var current = canvas.Cells;
+        output.Clear();
         if (resized) output.Append("\u001b[2J\u001b[H");
         byte activeStyle = byte.MaxValue;
         for (var y = 0; y < canvas.Height; y++)
@@ -41,7 +47,7 @@ public sealed class VtRenderer
                     var cell = current[index];
                     if (activeStyle != cell.Style)
                     {
-                        output.Append(StyleSequence(cell.Style));
+                        output.Append(palette[cell.Style] ??= StyleSequence(cell.Style));
                         activeStyle = cell.Style;
                     }
                     output.Append(cell.Character == '\0' ? ' ' : cell.Character);
@@ -55,7 +61,8 @@ public sealed class VtRenderer
             writer.Write(output);
             writer.Flush();
         }
-        previous = current;
+        if (previous is null || resized) previous = new Cell[current.Length];
+        current.CopyTo(previous);
         width = canvas.Width;
         height = canvas.Height;
     }

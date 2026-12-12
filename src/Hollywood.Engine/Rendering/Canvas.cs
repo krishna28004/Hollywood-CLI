@@ -74,4 +74,6 @@ public sealed class Canvas
     }
 
     public Cell[] CopyCells() => (Cell[])cells.Clone();
+
+    public ReadOnlySpan<Cell> Cells => cells;
 }
