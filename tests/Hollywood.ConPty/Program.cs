@@ -50,10 +50,10 @@ try
     var resumeDeadline = Stopwatch.StartNew();
     while (resumeDeadline.Elapsed < TimeSpan.FromSeconds(3))
     {
-        if (session.CapturedText.AsSpan(resumeOffset).Contains("Q/ESC EXIT", StringComparison.Ordinal)) break;
+        if (session.CapturedText.AsSpan(resumeOffset).Contains("SHIFT+Q EXIT", StringComparison.Ordinal)) break;
         await Task.Delay(50);
     }
-    if (!session.CapturedText.AsSpan(resumeOffset).Contains("Q/ESC EXIT", StringComparison.Ordinal))
+    if (!session.CapturedText.AsSpan(resumeOffset).Contains("SHIFT+Q EXIT", StringComparison.Ordinal))
         throw new InvalidOperationException("F8 did not redraw the dashboard after resuming.");
     for (var i = 0; i < 20; i++) await session.SendKeyAsync((byte)'x');
     await Task.Delay(400);
@@ -105,7 +105,10 @@ try
     }
     if (!cancelSession.CapturedText.Contains("HOLLYWOOD SIM", StringComparison.Ordinal)) throw new TimeoutException("Third launch did not draw a scene within five seconds.");
     await cancelSession.SendKeyAsync((byte)'q');
-    if (!await cancelSession.WaitForExitAsync(TimeSpan.FromSeconds(5)) || cancelSession.ExitCode != 0) throw new InvalidOperationException("Q did not exit cleanly.");
+    await Task.Delay(250);
+    if (cancelSession.HasExited) throw new InvalidOperationException("Plain Q exited the dashboard; Shift+Q is required.");
+    await cancelSession.SendKeyAsync((byte)'Q');
+    if (!await cancelSession.WaitForExitAsync(TimeSpan.FromSeconds(5)) || cancelSession.ExitCode != 0) throw new InvalidOperationException("Shift+Q did not exit the dashboard cleanly.");
 
     using var rainSession = new PseudoConsoleSession(executable, new PseudoConsoleSession.Coord(80, 24), matrixRain: true);
     await rainSession.StartAsync();
@@ -124,7 +127,7 @@ try
     await rainSession.SendKeyAsync((byte)'Q');
     if (!await rainSession.WaitForExitAsync(TimeSpan.FromSeconds(5)) || rainSession.ExitCode != 0)
         throw new InvalidOperationException("Standalone Matrix rain did not exit on Shift+Q.");
-    Console.WriteLine($"PASS: ConPTY dashboard and Matrix rain, typing activity, pause/resume, resize, Q/Escape and Ctrl+C exit, cursor restoration.");
+    Console.WriteLine($"PASS: ConPTY dashboard and Matrix rain, typing activity, pause/resume, resize, Shift+Q/Escape and Ctrl+C exit, cursor restoration.");
     return 0;
 }
 catch (Exception exception)

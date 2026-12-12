@@ -121,7 +121,7 @@ def main():
             raise AssertionError("scene header was not captured")
 
         before_keys = len(session.output)
-        session.send(b"xyz")
+        session.send(b"qxyz")
         session.read_for(0.8)
         if session.exit_code() is not None:
             raise AssertionError("ordinary activity keys exited the simulation")
@@ -154,7 +154,7 @@ def main():
     finally:
         session.close()
 
-    for exit_key in (b"q", b"\x1b"):
+    for exit_key in (b"Q", b"\x1b"):
         exit_session = Session(executable)
         try:
             exit_session.wait_for("UBUNTU 24.04")

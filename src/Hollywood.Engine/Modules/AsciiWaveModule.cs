@@ -64,19 +64,24 @@ public sealed class AsciiWaveModule : IVisualModule
         var previousTxY = -1;
         for (var column = 0; column < graphWidth; column++)
         {
-            var sample = column * (receive.Length - 1) / Math.Max(1, graphWidth - 1);
+            var sample = graphWidth <= receive.Length
+                ? receive.Length - graphWidth + column
+                : column * (receive.Length - 1) / (graphWidth - 1);
             var rxY = graphBottom - 1 - receive[sample] * Math.Max(1, graphHeight - 1) / 100;
             var txY = graphBottom - 1 - transmit[sample] * Math.Max(1, graphHeight - 1) / 100;
             if (previousRxY >= 0 && Math.Abs(rxY - previousRxY) > 1)
                 for (var y = Math.Min(rxY, previousRxY) + 1; y < Math.Max(rxY, previousRxY); y++) canvas.Set(graphLeft + column, y, ':', 1);
             if (previousTxY >= 0 && Math.Abs(txY - previousTxY) > 1)
                 for (var y = Math.Min(txY, previousTxY) + 1; y < Math.Max(txY, previousTxY); y++) canvas.Set(graphLeft + column, y, ':', 2);
-            canvas.Set(graphLeft + column, rxY, '*', 1);
-            canvas.Set(graphLeft + column, txY, '.', 2);
+            var trace = previousRxY < 0 || rxY == previousRxY ? '_' : rxY < previousRxY ? '/' : '\\';
+            canvas.Set(graphLeft + column, rxY, trace, 1);
+            canvas.Set(graphLeft + column, txY, txY == rxY ? '+' : '.', 2);
+            if (column == graphWidth - 1) canvas.Set(graphLeft + column, rxY, '*', 7);
             previousRxY = rxY;
             previousTxY = txY;
         }
 
+        if (graphHeight < 5 || graphWidth < 40) return;
         canvas.Write(bounds.Right - 14, graphTop, "* RX MiB/s", 1, bounds);
         canvas.Write(bounds.Right - 14, graphTop + 1, ". TX MiB/s", 2, bounds);
     }

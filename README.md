@@ -26,7 +26,7 @@ If you use **Git Bash on Windows**, run the last command with `winpty`:
 winpty dotnet run --project src/Hollywood.Cli
 ```
 
-Press **Q** or **Esc** to exit. To start it again from source, run the same launch command from the repository folder.
+Press **Shift+Q** or **Esc** to exit either scene. Plain `q` keeps the animation running.
 
 If you already have an installer build, open a new terminal after setup and enter `hollywood`. Use `hollywood-cli` if setup reports a command name conflict. See the [installation guide](docs/installation.md) for portable builds, upgrades, and uninstall instructions.
 
@@ -34,7 +34,7 @@ If you already have an installer build, open a new terminal after setup and ente
 
 | Key | Action |
 | --- | --- |
-| `Q` or `Esc` | Quit |
+| `Shift+Q` or `Esc` | Quit |
 | `Ctrl+C` | Stop and restore the terminal |
 | `Shift+Space` or `F8` | Pause or resume |
 | `T` | Switch themes |
