@@ -8,7 +8,7 @@
 | Windows normal terminal and reboot | CONDITIONAL | Native ARM64 CI covers setup and rollback. On each architecture, validate Windows Terminal on a clean standard-user account, then perform real sign-out and reboot. |
 | Linux desktop installation | CONDITIONAL | Native CI PTY and extracted archive tests cover the Ubuntu runner. Check a clean supported desktop login shell, persistent command lookup, and at least one supported emulator. |
 | macOS trusted install | BLOCKED | Use the [notarization script](../../packaging/macos/notarize.sh) with an approved Developer ID identity and notarytool profile on a native Mac. Verify Gatekeeper on a clean downloaded disk image and test Terminal.app on both architectures. |
-| Public assets | BLOCKED | Finish license, platform qualification and explicit publication approval for the reviewed draft. |
+| Public assets | BLOCKED | Complete the remaining distribution checks, including third-party notices and asset provenance, and the platform checks above. Obtain explicit publication approval for the reviewed draft. |
 
 ## Clean desktop checks
 
