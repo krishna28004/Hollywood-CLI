@@ -75,6 +75,7 @@ For the test runs, checksums, and remaining desktop checks, see the [release pro
 
 ## Troubleshooting
 
+- **Hollywood reports a configuration error.** Use `hollywood --no-config` to start with defaults without changing your saved settings. Run `hollywood config path` to find your file, then `hollywood config validate` to check it before restarting normally.
 - **`hollywood` isn’t found after setup.** Close the terminal app and reopen it. If setup reported a name conflict, enter `hollywood-cli`.
 - **The panels don’t fit.** Enlarge the terminal or use `--layout focus`.
 - **Hollywood needs an interactive terminal.** Launch it in a terminal window. To send the output to a file, add `--snapshot`.
