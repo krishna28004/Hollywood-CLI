@@ -37,8 +37,8 @@ If you already have an installer build, open a new terminal after setup and ente
 | `Shift+Q` or `Esc` | Quit |
 | `Ctrl+C` | Stop and restore the terminal |
 | `Shift+Space` or `F8` | Pause or resume |
-| `T` | Switch themes |
-| `Shift+L` | Switch layouts |
+| `T` | Switch themes (dashboard only) |
+| `Shift+L` | Switch layouts (dashboard only) |
 | Other keys | Increase the activity on screen |
 
 ## Make it yours
