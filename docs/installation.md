@@ -4,6 +4,16 @@
 
 Hollywood CLI has no public release or package-manager listing yet. This guide covers release candidate testing. Use an artifact from a run you trust and compare its SHA-256 with the corresponding manifest before extracting or running it. Local and CI Windows builds are unsigned. macOS CI artifacts are development builds pending signing and notarization.
 
+### Verify a candidate download
+
+From the download directory, calculate the SHA-256 of the exact file you received. Compare it with the matching filename in the trusted candidate's accompanying `SHA256SUMS.txt` or per-file `.sha256` manifest. Examples (replace the filename with your downloaded asset):
+
+- PowerShell: `Get-FileHash -LiteralPath .\Hollywood-Setup.exe -Algorithm SHA256`
+- Linux: `sha256sum hollywood-linux-x64.tar.gz`
+- macOS: `shasum -a 256 hollywood-osx-arm64.tar.gz`
+
+If the hashes differ or the trusted manifest is missing, do not extract or run the file. A matching hash verifies the bytes against that manifest; it does not authenticate an unsigned candidate.
+
 ## Windows setup
 
 The planned Windows quick start is `winget install --id Krishna28004.HollywoodCLI --exact --source winget`. That command becomes available once Microsoft accepts the package into the WinGet catalog. After installation, reopen your terminal once and type `hollywood` from any directory. WinGet and the installer handle the download and persistent user PATH registration. See the [WinGet release checklist](../packaging/windows/winget.md) for status.
