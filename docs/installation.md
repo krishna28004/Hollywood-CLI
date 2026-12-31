@@ -40,4 +40,13 @@ The Linux runtime targets glibc. CI exercises Ubuntu 22.04 x64 and ARM64 and doe
 
 ## Configuration
 
-Uninstallers preserve settings. Run `hollywood config path` for the active path. The defaults are `%LOCALAPPDATA%\Hollywood\config.json` (Windows), `$XDG_CONFIG_HOME/hollywood/config.json` or `~/.config/hollywood/config.json` (Linux), and `~/Library/Application Support/Hollywood/config.json` (macOS).
+Uninstallers preserve settings. Run `hollywood config path` for the default configuration path. The defaults are `%LOCALAPPDATA%\Hollywood\config.json` (Windows), `$XDG_CONFIG_HOME/hollywood/config.json` when `XDG_CONFIG_HOME` is an absolute path, otherwise `~/.config/hollywood/config.json` (Linux), and `~/Library/Application Support/Hollywood/config.json` (macOS).
+
+To safely try a new configuration before replacing your saved defaults, create a separate `candidate.json` file, for example by copying `examples/config.json` from the source checkout. Validate it, then preview a plain-text frame:
+
+```sh
+hollywood config validate candidate.json
+hollywood --config candidate.json --snapshot
+```
+
+`--config` selects that file for the current run and does not replace the default file. `hollywood config show candidate.json` displays built-in defaults if that file is missing; `hollywood config validate candidate.json` instead fails when the file is missing or invalid. Use validation to confirm that your candidate actually exists and is valid.
