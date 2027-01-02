@@ -42,6 +42,8 @@ The Linux runtime targets glibc. CI exercises Ubuntu 22.04 x64 and ARM64 and doe
 
 Uninstallers preserve settings. Run `hollywood config path` for the default configuration path. The defaults are `%LOCALAPPDATA%\Hollywood\config.json` (Windows), `$XDG_CONFIG_HOME/hollywood/config.json` when `XDG_CONFIG_HOME` is an absolute path, otherwise `~/.config/hollywood/config.json` (Linux), and `~/Library/Application Support/Hollywood/config.json` (macOS).
 
+The path command only prints a location. It does not create the directory or file. If no configuration exists yet, create the parent directory if needed, then copy [the sample configuration](../examples/config.json) to the printed file path before editing it. Do not overwrite an existing configuration. Use strict JSON: property names are case-sensitive, unknown or duplicate keys are rejected, and comments and trailing commas are not accepted. The maximum configuration size is 64 KiB.
+
 To safely try a new configuration before replacing your saved defaults, create a separate `candidate.json` file, for example by copying `examples/config.json` from the source checkout. Validate it, then preview a plain-text frame:
 
 ```sh
